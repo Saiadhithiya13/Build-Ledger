@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildLedger — Verified Property. Transparent Ownership.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --blue-950: #020d1f;
+    --blue-900: #041830;
+    --blue-800: #0a2d5c;
+    --blue-700: #0f4288;
+    --blue-600: #1557b0;
+    --blue-500: #1d6fd4;
+    --blue-400: #3d8fe8;
+    --blue-300: #72b0f0;
+    --blue-200: #b0d4f8;
+    --blue-100: #deeefb;
+    --blue-50: #f0f7fe;
+    --gray-950: #0a0a0a;
+    --gray-900: #111113;
+    --gray-800: #1c1c20;
+    --gray-700: #2e2e34;
+    --gray-600: #4a4a52;
+    --gray-500: #6b6b75;
+    --gray-400: #8e8e98;
+    --gray-300: #b4b4bc;
+    --gray-200: #d6d6dc;
+    --gray-100: #eaeaee;
+    --gray-50: #f5f5f8;
+    --white: #ffffff;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.06);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+    --shadow-blue: 0 8px 24px rgba(21,87,176,.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--gray-900);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; line-height: 1.2; }
+
+  /* ========= PAGES ========= */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ========= NAVBAR ========= */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-100);
+    height: 64px;
+    display: flex; align-items: center;
+    padding: 0 clamp(1rem, 4vw, 3rem);
+  }
+  .nav-inner { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 2rem; }
+  .nav-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+  .nav-logo-icon { width: 36px; height: 36px; background: var(--blue-600); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+  .nav-logo-icon svg { width: 20px; height: 20px; fill: white; }
+  .nav-logo-text { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--blue-800); }
+  .nav-logo-text span { color: var(--blue-500); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
+  .nav-link { font-size: .875rem; color: var(--gray-600); text-decoration: none; font-weight: 400; cursor: pointer; transition: color .2s; }
+  .nav-link:hover { color: var(--blue-600); }
+  .nav-cta { background: var(--blue-600); color: white; padding: .5rem 1.25rem; border-radius: var(--radius-md); font-size: .875rem; font-weight: 500; border: none; cursor: pointer; transition: background .2s, transform .1s; }
+  .nav-cta:hover { background: var(--blue-700); }
+  .nav-cta:active { transform: scale(.98); }
+  .nav-login { font-size: .875rem; color: var(--blue-600); font-weight: 500; cursor: pointer; background: none; border: 1.5px solid var(--blue-200); padding: .5rem 1.25rem; border-radius: var(--radius-md); transition: all .2s; }
+  .nav-login:hover { border-color: var(--blue-400); background: var(--blue-50); }
+
+  /* ========= HERO ========= */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--blue-950) 0%, var(--blue-800) 50%, var(--blue-600) 100%);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center;
+    padding: 100px clamp(1rem,4vw,3rem) 4rem;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: .06;
+    background-image: linear-gradient(var(--white) 1px, transparent 1px), linear-gradient(90deg, var(--white) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow { position: absolute; top: -20%; right: -10%; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(61,143,232,.25) 0%, transparent 70%); pointer-events: none; }
+  .hero-inner { max-width: 1280px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: .35rem 1rem; font-size: .8rem; color: var(--blue-200); margin-bottom: 1.5rem; }
+  .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.6;transform:scale(1.3);} }
+  .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; color: white; margin-bottom: 1.25rem; letter-spacing: -.02em; }
+  .hero h1 span { color: var(--blue-300); }
+  .hero p { font-size: 1.1rem; color: rgba(255,255,255,.7); margin-bottom: 2.5rem; max-width: 480px; font-weight: 300; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: white; color: var(--blue-700); padding: .85rem 2rem; border-radius: var(--radius-md); font-size: .95rem; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; box-shadow: var(--shadow-blue); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: white; padding: .85rem 2rem; border-radius: var(--radius-md); font-size: .95rem; font-weight: 500; border: 1.5px solid rgba(255,255,255,.25); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+  .btn-ghost:hover { background: rgba(255,255,255,.18); }
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; }
+  .hero-stat { }
+  .hero-stat-num { font-family: 'Syne', sans-serif; font-size: 1.75rem; font-weight: 700; color: white; }
+  .hero-stat-label { font-size: .8rem; color: rgba(255,255,255,.55); }
+  .hero-card-stack { position: relative; }
+  .hero-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-xl); padding: 1.5rem; backdrop-filter: blur(20px); }
+  .hero-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .hero-card-avatar { width: 44px; height: 44px; background: var(--blue-500); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; color: white; font-size: 1rem; font-weight: 700; }
+  .hero-card-title { font-size: .95rem; color: white; font-weight: 500; }
+  .hero-card-sub { font-size: .8rem; color: rgba(255,255,255,.5); }
+  .prop-row { display: flex; align-items: center; gap: 12px; padding: .75rem 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .prop-row:last-child { border-bottom: none; }
+  .prop-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .85rem; }
+  .prop-icon.verified { background: rgba(16,185,129,.15); }
+  .prop-icon.pending { background: rgba(245,158,11,.15); }
+  .prop-icon.flagged { background: rgba(239,68,68,.12); }
+  .prop-info { flex: 1; }
+  .prop-name { font-size: .85rem; color: white; font-weight: 500; }
+  .prop-meta { font-size: .75rem; color: rgba(255,255,255,.45); }
+  .prop-badge { font-size: .72rem; padding: .25rem .65rem; border-radius: 999px; font-weight: 500; }
+  .prop-badge.verified { background: rgba(16,185,129,.2); color: #34d399; }
+  .prop-badge.pending { background: rgba(245,158,11,.2); color: #fbbf24; }
+  .prop-badge.flagged { background: rgba(239,68,68,.15); color: #f87171; }
+  .floating-card { position: absolute; background: white; border-radius: var(--radius-lg); padding: 1rem 1.25rem; box-shadow: var(--shadow-lg); }
+  .fc-bottom { bottom: -1.5rem; left: -2rem; display: flex; align-items: center; gap: 10px; }
+  .fc-icon { width: 32px; height: 32px; background: var(--blue-100); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; }
+  .fc-text-main { font-size: .8rem; font-weight: 600; color: var(--gray-800); font-family: 'Syne', sans-serif; }
+  .fc-text-sub { font-size: .72rem; color: var(--gray-500); }
+
+  /* ========= SECTION COMMON ========= */
+  section { padding: 5rem clamp(1rem,4vw,3rem); }
+  .section-inner { max-width: 1280px; margin: 0 auto; }
+  .section-label { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-500); margin-bottom: .75rem; }
+  .section-title { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; color: var(--gray-900); margin-bottom: 1rem; }
+  .section-sub { font-size: 1.05rem; color: var(--gray-500); max-width: 560px; font-weight: 300; }
+
+  /* ========= TRUSTED BY ========= */
+  .trust-bar { background: var(--gray-50); border-top: 1px solid var(--gray-100); border-bottom: 1px solid var(--gray-100); padding: 1.5rem clamp(1rem,4vw,3rem); }
+  .trust-bar-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 3rem; flex-wrap: wrap; }
+  .trust-label { font-size: .8rem; color: var(--gray-400); white-space: nowrap; }
+  .trust-logos { display: flex; align-items: center; gap: 2.5rem; flex-wrap: wrap; }
+  .trust-logo { font-family: 'Syne', sans-serif; font-size: .95rem; font-weight: 600; color: var(--gray-400); letter-spacing: .02em; }
+
+  /* ========= HOW IT WORKS ========= */
+  .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .how-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2rem 1.5rem; position: relative; transition: box-shadow .2s, transform .2s; }
+  .how-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .how-num { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: var(--blue-100); position: absolute; top: 1rem; right: 1.5rem; line-height: 1; }
+  .how-icon { width: 48px; height: 48px; background: var(--blue-600); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+  .how-icon svg { width: 24px; height: 24px; fill: white; }
+  .how-card h3 { font-size: 1rem; font-weight: 600; color: var(--gray-900); margin-bottom: .5rem; }
+  .how-card p { font-size: .875rem; color: var(--gray-500); font-weight: 300; line-height: 1.65; }
+
+  /* ========= SEARCH ========= */
+  .search-section { background: var(--blue-950); }
+  .search-section .section-title { color: white; }
+  .search-section .section-sub { color: rgba(255,255,255,.55); }
+  .search-bar { background: white; border-radius: var(--radius-xl); padding: 1.25rem 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 2rem 0; box-shadow: var(--shadow-lg); }
+  .search-input-wrap { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--gray-100); padding-right: 1rem; }
+  .search-input-wrap svg { width: 18px; height: 18px; fill: var(--gray-400); flex-shrink: 0; }
+  .search-input { border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: .95rem; color: var(--gray-800); width: 100%; }
+  .search-input::placeholder { color: var(--gray-400); }
+  .search-filter { display: flex; align-items: center; gap: 8px; padding: 0 1rem; cursor: pointer; }
+  .search-filter select { border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: .875rem; color: var(--gray-700); background: transparent; cursor: pointer; }
+  .search-btn { background: var(--blue-600); color: white; padding: .75rem 1.75rem; border-radius: var(--radius-md); font-size: .9rem; font-weight: 500; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s; white-space: nowrap; }
+  .search-btn:hover { background: var(--blue-700); }
+  .filter-chips { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.7); padding: .4rem 1rem; border-radius: 999px; font-size: .8rem; cursor: pointer; transition: all .2s; }
+  .chip:hover, .chip.active { background: var(--blue-600); border-color: var(--blue-600); color: white; }
+  .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+  .prop-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: all .2s; }
+  .prop-card:hover { background: rgba(255,255,255,.08); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .prop-card-img { height: 160px; background: linear-gradient(135deg, var(--blue-800), var(--blue-700)); position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 1rem; }
+  .prop-card-img-bg { position: absolute; inset: 0; opacity: .3; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect x='10' y='30' width='80' height='60' rx='4' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Crect x='20' y='50' width='15' height='20' fill='%23fff' opacity='.3'/%3E%3Crect x='65' y='50' width='15' height='20' fill='%23fff' opacity='.3'/%3E%3Crect x='42' y='55' width='16' height='35' fill='%23fff' opacity='.4'/%3E%3Cpolygon points='10,30 50,5 90,30' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") center/cover; }
+  .prop-card-price { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; color: white; position: relative; z-index: 1; }
+  .prop-verified-badge { position: absolute; top: .75rem; right: .75rem; background: rgba(16,185,129,.9); color: white; font-size: .7rem; font-weight: 600; padding: .25rem .6rem; border-radius: 999px; display: flex; align-items: center; gap: 4px; z-index: 1; }
+  .prop-card-body { padding: 1rem; }
+  .prop-card-title { font-size: .9rem; font-weight: 600; color: white; margin-bottom: .25rem; }
+  .prop-card-loc { font-size: .8rem; color: rgba(255,255,255,.45); display: flex; align-items: center; gap: 4px; margin-bottom: .75rem; }
+  .prop-card-tags { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .prop-tag { font-size: .72rem; color: var(--blue-300); background: rgba(61,143,232,.12); padding: .25rem .6rem; border-radius: 999px; }
+
+  /* ========= PROPERTY PROFILE ========= */
+  .profile-section { background: var(--gray-50); }
+  .prop-profile-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; margin-top: 2.5rem; }
+  .prop-profile-main { }
+  .prop-profile-card { background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm); }
+  .prop-profile-card h3 { font-size: 1rem; font-weight: 600; color: var(--gray-900); margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: 8px; }
+  .prop-profile-card h3 svg { width: 18px; height: 18px; fill: var(--blue-500); }
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: .5rem; bottom: .5rem; width: 2px; background: var(--gray-100); }
+  .tl-item { position: relative; padding-bottom: 1.25rem; }
+  .tl-item::before { content: ''; position: absolute; left: -1.375rem; top: .4rem; width: 10px; height: 10px; border-radius: 50%; background: var(--blue-500); border: 2px solid white; box-shadow: 0 0 0 2px var(--blue-200); }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-date { font-size: .75rem; color: var(--gray-400); margin-bottom: .2rem; }
+  .tl-event { font-size: .875rem; color: var(--gray-800); font-weight: 500; }
+  .tl-detail { font-size: .8rem; color: var(--gray-500); }
+  .doc-row { display: flex; align-items: center; gap: 12px; padding: .75rem 0; border-bottom: 1px solid var(--gray-50); }
+  .doc-row:last-child { border-bottom: none; }
+  .doc-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--blue-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .doc-icon svg { width: 18px; height: 18px; fill: var(--blue-500); }
+  .doc-name { font-size: .875rem; font-weight: 500; color: var(--gray-800); }
+  .doc-meta { font-size: .75rem; color: var(--gray-400); }
+  .doc-status { margin-left: auto; font-size: .72rem; font-weight: 600; }
+  .doc-status.authentic { color: var(--accent-green); }
+  .doc-status.pending { color: var(--accent-amber); }
+  .prop-sidebar { }
+  .sidebar-card { background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm); }
+  .verify-score { text-align: center; padding: 1rem 0; }
+  .score-ring { position: relative; width: 100px; height: 100px; margin: 0 auto 1rem; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--blue-600); }
+  .verify-label { font-size: .875rem; font-weight: 600; color: var(--gray-800); margin-bottom: .25rem; }
+  .verify-sub { font-size: .78rem; color: var(--gray-400); }
+  .verify-checks { margin-top: 1rem; }
+  .check-row { display: flex; align-items: center; gap: 8px; padding: .4rem 0; font-size: .82rem; color: var(--gray-600); }
+  .check-icon { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+  .check-icon.ok { background: var(--accent-green); }
+  .check-icon.warn { background: var(--accent-amber); }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--gray-50); font-size: .85rem; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--gray-500); }
+  .info-val { font-weight: 500; color: var(--gray-800); }
+
+  /* ========= CONSTRUCTION TRACKING ========= */
+  .construct-section { background: white; }
+  .construct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; align-items: start; }
+  .project-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 1.75rem; }
+  .project-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; }
+  .project-name { font-size: 1rem; font-weight: 600; color: var(--gray-900); margin-bottom: .25rem; }
+  .project-loc { font-size: .8rem; color: var(--gray-500); }
+  .project-status { font-size: .72rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; }
+  .ps-active { background: rgba(16,185,129,.1); color: var(--accent-green); }
+  .ps-review { background: rgba(245,158,11,.1); color: var(--accent-amber); }
+  .progress-section { margin-bottom: 1.25rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--gray-600); margin-bottom: .5rem; }
+  .progress-bar { height: 6px; background: var(--gray-200); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-500), var(--blue-400)); border-radius: 999px; transition: width .8s ease; }
+  .milestone-list { }
+  .ms-item { display: flex; align-items: center; gap: 10px; padding: .5rem 0; font-size: .82rem; }
+  .ms-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .ms-done { background: var(--accent-green); }
+  .ms-current { background: var(--blue-500); }
+  .ms-future { background: var(--gray-300); }
+  .ms-text { color: var(--gray-700); }
+  .ms-date { margin-left: auto; color: var(--gray-400); font-size: .75rem; }
+
+  /* ========= DASHBOARD ========= */
+  .dash-section { background: var(--gray-50); }
+  .role-tabs { display: flex; gap: .5rem; margin: 2rem 0 1.5rem; background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: .35rem; width: fit-content; }
+  .role-tab { padding: .5rem 1.25rem; border-radius: var(--radius-md); font-size: .875rem; font-weight: 500; cursor: pointer; transition: all .2s; color: var(--gray-500); border: none; background: none; font-family: 'DM Sans', sans-serif; }
+  .role-tab.active { background: var(--blue-600); color: white; }
+  .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .dash-stat { background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow-sm); }
+  .dash-stat-label { font-size: .78rem; color: var(--gray-500); margin-bottom: .5rem; }
+  .dash-stat-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin-bottom: .25rem; }
+  .dash-stat-change { font-size: .75rem; color: var(--accent-green); }
+  .dash-stat-change.down { color: var(--accent-red); }
+  .dash-main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+  .dash-card { background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 1.5rem; box-shadow: var(--shadow-sm); }
+  .dash-card-title { font-size: .95rem; font-weight: 600; color: var(--gray-800); margin-bottom: 1.25rem; }
+  .notif-row { display: flex; gap: 12px; padding: .75rem 0; border-bottom: 1px solid var(--gray-50); align-items: flex-start; }
+  .notif-row:last-child { border-bottom: none; }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: .35rem; flex-shrink: 0; }
+  .notif-dot.info { background: var(--blue-500); }
+  .notif-dot.success { background: var(--accent-green); }
+  .notif-dot.warn { background: var(--accent-amber); }
+  .notif-text { font-size: .85rem; color: var(--gray-700); }
+  .notif-time { font-size: .75rem; color: var(--gray-400); margin-top: .2rem; }
+
+  /* ========= TESTIMONIALS ========= */
+  .testimonials-section { background: white; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2rem; position: relative; transition: box-shadow .2s; }
+  .testi-card:hover { box-shadow: var(--shadow-md); }
+  .testi-quote { font-size: 3rem; color: var(--blue-200); line-height: 1; margin-bottom: .5rem; font-family: Georgia, serif; }
+  .testi-text { font-size: .925rem; color: var(--gray-600); line-height: 1.7; margin-bottom: 1.5rem; font-style: italic; font-weight: 300; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-600); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; color: white; font-size: .85rem; font-weight: 600; }
+  .testi-name { font-size: .875rem; font-weight: 600; color: var(--gray-800); }
+  .testi-role { font-size: .78rem; color: var(--gray-500); }
+  .stars { color: #f59e0b; font-size: .85rem; margin-bottom: .75rem; }
+  .trust-indicators { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; text-align: center; }
+  .trust-ind { }
+  .trust-ind-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; color: var(--blue-600); }
+  .trust-ind-label { font-size: .85rem; color: var(--gray-500); margin-top: .25rem; }
+
+  /* ========= PRICING ========= */
+  .pricing-section { background: var(--gray-50); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .pricing-card { background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2rem; position: relative; transition: box-shadow .2s, transform .2s; }
+  .pricing-card.featured { border: 2px solid var(--blue-600); }
+  .pricing-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+  .pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--blue-600); color: white; font-size: .75rem; font-weight: 600; padding: .3rem 1rem; border-radius: 999px; white-space: nowrap; }
+  .pricing-plan { font-size: .8rem; font-weight: 600; color: var(--blue-500); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .5rem; }
+  .pricing-price { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--gray-900); margin: .5rem 0; }
+  .pricing-price span { font-size: 1rem; font-weight: 400; color: var(--gray-400); }
+  .pricing-desc { font-size: .875rem; color: var(--gray-500); margin-bottom: 1.75rem; font-weight: 300; }
+  .pricing-features { list-style: none; margin-bottom: 2rem; }
+  .pricing-features li { display: flex; align-items: center; gap: 10px; font-size: .875rem; color: var(--gray-700); padding: .4rem 0; }
+  .pricing-features li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-green); flex-shrink: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.5 3.5 6.5-7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: cover; }
+  .btn-plan { width: 100%; padding: .85rem; border-radius: var(--radius-md); font-size: .9rem; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; border: 2px solid var(--blue-600); }
+  .btn-plan.outline { background: transparent; color: var(--blue-600); }
+  .btn-plan.outline:hover { background: var(--blue-50); }
+  .btn-plan.filled { background: var(--blue-600); color: white; }
+  .btn-plan.filled:hover { background: var(--blue-700); }
+
+  /* ========= AI FRAUD ========= */
+  .ai-section { background: var(--blue-950); }
+  .ai-section .section-title { color: white; }
+  .ai-section .section-sub { color: rgba(255,255,255,.55); }
+  .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .ai-visual { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-xl); padding: 2rem; }
+  .ai-score-bar { margin-bottom: 1rem; }
+  .ai-score-label { display: flex; justify-content: space-between; font-size: .8rem; color: rgba(255,255,255,.6); margin-bottom: .35rem; }
+  .ai-score-track { height: 8px; background: rgba(255,255,255,.1); border-radius: 999px; overflow: hidden; }
+  .ai-score-fill { height: 100%; border-radius: 999px; }
+  .ai-fill-safe { background: linear-gradient(90deg, #10b981, #34d399); }
+  .ai-fill-warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .ai-fill-flag { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .ai-features { }
+  .ai-feature { display: flex; gap: 1rem; margin-bottom: 1.75rem; }
+  .ai-feat-icon { width: 44px; height: 44px; background: rgba(21,87,176,.3); border: 1px solid rgba(61,143,232,.3); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ai-feat-icon svg { width: 22px; height: 22px; fill: var(--blue-300); }
+  .ai-feat-title { font-size: .95rem; font-weight: 600; color: white; margin-bottom: .25rem; }
+  .ai-feat-text { font-size: .85rem; color: rgba(255,255,255,.5); font-weight: 300; line-height: 1.6; }
+
+  /* ========= GOVERNMENT INTEGRATION ========= */
+  .gov-section { background: white; }
+  .gov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+  .gov-card { background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; }
+  .gov-icon { width: 48px; height: 48px; background: var(--blue-600); border-radius: var(--radius-md); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; }
+  .gov-icon svg { width: 24px; height: 24px; fill: white; }
+  .gov-card h4 { font-size: .875rem; font-weight: 600; color: var(--blue-800); margin-bottom: .35rem; }
+  .gov-card p { font-size: .78rem; color: var(--blue-600); font-weight: 300; }
+
+  /* ========= ADMIN PANEL ========= */
+  .admin-section { background: var(--gray-50); }
+  .admin-layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; margin-top: 2rem; background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); overflow: hidden; min-height: 480px; box-shadow: var(--shadow-sm); }
+  .admin-sidebar { background: var(--gray-900); padding: 1.5rem 0; }
+  .admin-sidebar-title { font-size: .7rem; font-weight: 600; color: var(--gray-600); letter-spacing: .1em; text-transform: uppercase; padding: 0 1.25rem; margin-bottom: .75rem; }
+  .admin-nav-item { display: flex; align-items: center; gap: 10px; padding: .7rem 1.25rem; font-size: .85rem; color: var(--gray-400); cursor: pointer; transition: all .2s; }
+  .admin-nav-item:hover { background: rgba(255,255,255,.05); color: white; }
+  .admin-nav-item.active { background: var(--blue-800); color: white; border-right: 2px solid var(--blue-400); }
+  .admin-nav-item svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+  .admin-main { padding: 1.5rem; }
+  .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .admin-topbar h3 { font-size: 1rem; font-weight: 600; color: var(--gray-900); }
+  .admin-actions { display: flex; gap: .75rem; }
+  .admin-btn { font-size: .8rem; padding: .45rem 1rem; border-radius: var(--radius-sm); cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all .2s; }
+  .admin-btn.ghost { background: white; border: 1px solid var(--gray-200); color: var(--gray-700); }
+  .admin-btn.ghost:hover { border-color: var(--blue-300); color: var(--blue-600); }
+  .admin-btn.primary { background: var(--blue-600); border: none; color: white; }
+  .admin-btn.primary:hover { background: var(--blue-700); }
+  .admin-table { width: 100%; border-collapse: collapse; }
+  .admin-table th { font-size: .75rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--gray-100); }
+  .admin-table td { font-size: .85rem; color: var(--gray-700); padding: .75rem; border-bottom: 1px solid var(--gray-50); }
+  .admin-table tr:hover td { background: var(--gray-50); }
+  .status-pill { font-size: .72rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; }
+  .sp-verified { background: rgba(16,185,129,.1); color: var(--accent-green); }
+  .sp-pending { background: rgba(245,158,11,.1); color: var(--accent-amber); }
+  .sp-flagged { background: rgba(239,68,68,.1); color: var(--accent-red); }
+
+  /* ========= AUTH ========= */
+  .auth-page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+  .auth-left { background: linear-gradient(160deg, var(--blue-950), var(--blue-700)); padding: 4rem; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+  .auth-left-content { position: relative; z-index: 1; }
+  .auth-left h2 { font-size: 2.5rem; font-weight: 700; color: white; margin-bottom: 1rem; }
+  .auth-left p { color: rgba(255,255,255,.6); font-size: 1rem; font-weight: 300; line-height: 1.7; margin-bottom: 2rem; }
+  .auth-feature { display: flex; align-items: center; gap: 12px; margin-bottom: .75rem; }
+  .auth-check { width: 20px; height: 20px; border-radius: 50%; background: rgba(16,185,129,.2); border: 1px solid rgba(16,185,129,.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .auth-check svg { width: 10px; height: 10px; fill: var(--accent-green); }
+  .auth-feature-text { font-size: .875rem; color: rgba(255,255,255,.75); }
+  .auth-right { background: white; padding: 4rem; display: flex; align-items: center; justify-content: center; }
+  .auth-form-wrap { width: 100%; max-width: 400px; }
+  .auth-form-wrap h3 { font-size: 1.75rem; font-weight: 700; color: var(--gray-900); margin-bottom: .5rem; }
+  .auth-form-wrap p { font-size: .9rem; color: var(--gray-500); margin-bottom: 2rem; font-weight: 300; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: .825rem; font-weight: 500; color: var(--gray-700); margin-bottom: .4rem; }
+  .form-input { width: 100%; padding: .75rem 1rem; border: 1.5px solid var(--gray-200); border-radius: var(--radius-md); font-size: .9rem; font-family: 'DM Sans', sans-serif; color: var(--gray-800); outline: none; transition: border-color .2s; background: white; }
+  .form-input:focus { border-color: var(--blue-400); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .btn-submit { width: 100%; padding: .9rem; background: var(--blue-600); color: white; border: none; border-radius: var(--radius-md); font-size: .95rem; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background .2s; margin-top: .5rem; }
+  .btn-submit:hover { background: var(--blue-700); }
+  .auth-divider { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
+  .auth-divider-line { flex: 1; height: 1px; background: var(--gray-100); }
+  .auth-divider-text { font-size: .8rem; color: var(--gray-400); }
+  .role-select { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+  .role-option { padding: .75rem .5rem; border: 1.5px solid var(--gray-200); border-radius: var(--radius-md); text-align: center; cursor: pointer; transition: all .2s; }
+  .role-option.selected { border-color: var(--blue-400); background: var(--blue-50); }
+  .role-option-icon { font-size: 1.25rem; margin-bottom: .25rem; }
+  .role-option-text { font-size: .75rem; font-weight: 500; color: var(--gray-700); }
+
+  /* ========= MAP ========= */
+  .map-section { background: white; }
+  .map-container { background: var(--gray-100); border-radius: var(--radius-xl); height: 400px; margin-top: 2rem; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .map-bg { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dbeafe'/%3E%3Cstop offset='1' stop-color='%23bfdbfe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='100%25' height='100%25'/%3E%3C/svg%3E"); }
+  .map-grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(59,130,246,.15) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,.15) 1px, transparent 1px); background-size: 40px 40px; }
+  .map-pin { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .pin-bubble { background: var(--blue-600); color: white; font-size: .72rem; font-weight: 600; padding: .35rem .75rem; border-radius: 999px; white-space: nowrap; box-shadow: var(--shadow-md); }
+  .pin-bubble.verified-pin { background: var(--accent-green); }
+  .pin-stem { width: 2px; height: 10px; background: currentColor; opacity: .5; }
+  .map-legend { position: absolute; bottom: 1rem; right: 1rem; background: white; border-radius: var(--radius-lg); padding: .75rem 1rem; box-shadow: var(--shadow-md); font-size: .78rem; }
+  .map-legend-item { display: flex; align-items: center; gap: 8px; padding: .2rem 0; color: var(--gray-600); }
+  .map-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ========= FOOTER ========= */
+  footer { background: var(--gray-900); padding: 4rem clamp(1rem,4vw,3rem) 2rem; }
+  .footer-inner { max-width: 1280px; margin: 0 auto; }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+  .footer-brand p { font-size: .875rem; color: var(--gray-500); margin-top: .75rem; font-weight: 300; line-height: 1.7; max-width: 280px; }
+  .footer-col h4 { font-size: .85rem; font-weight: 600; color: var(--gray-300); margin-bottom: 1rem; }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: .5rem; }
+  .footer-links a { font-size: .85rem; color: var(--gray-500); text-decoration: none; transition: color .2s; cursor: pointer; }
+  .footer-links a:hover { color: var(--gray-300); }
+  .footer-bottom { border-top: 1px solid var(--gray-800); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom-text { font-size: .8rem; color: var(--gray-600); }
+  .footer-badges { display: flex; gap: .75rem; }
+  .footer-badge { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-sm); padding: .3rem .75rem; font-size: .72rem; color: var(--gray-500); display: flex; align-items: center; gap: 6px; }
+
+  /* ========= MOBILE ========= */
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-card-stack { display: none; }
+    .prop-profile-grid, .construct-grid, .ai-grid { grid-template-columns: 1fr; }
+    .dash-grid { grid-template-columns: 1fr 1fr; }
+    .dash-main-grid { grid-template-columns: 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .nav-links .nav-link { display: none; }
+    .trust-indicators { grid-template-columns: 1fr 1fr; }
+    .admin-layout { grid-template-columns: 1fr; }
+    .admin-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <a class="nav-logo" onclick="showPage('home')">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9,22 9,12 15,12 15,22" fill="none" stroke="white" stroke-width="1.5"/></svg>
+      </div>
+      <span class="nav-logo-text">Build<span>Ledger</span></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" onclick="showPage('search')">Search Properties</a>
+      <a class="nav-link" onclick="showPage('profile')">Verification</a>
+      <a class="nav-link" onclick="showPage('construct')">Construction</a>
+      <a class="nav-link" onclick="showPage('pricing')">Pricing</a>
+      <button class="nav-login" onclick="showPage('login')">Log In</button>
+      <button class="nav-cta" onclick="showPage('signup')">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================== -->
+<!-- PAGE: HOME -->
+<!-- =========================================== -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          Trusted by 12,000+ property buyers across India
+        </div>
+        <h1>Property Ownership <span>Verified. Transparent.</span> Secure.</h1>
+        <p>BuildLedger digitalises land records, verifies ownership chains, and tracks construction in real-time — eliminating fraud and delays in every transaction.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="showPage('search')">Search Properties →</button>
+          <button class="btn-ghost" onclick="showPage('profile')">View Demo Profile</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-num">₹2.4T</div>
+            <div class="hero-stat-label">Properties verified</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">98.6%</div>
+            <div class="hero-stat-label">Fraud detection rate</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">72hrs</div>
+            <div class="hero-stat-label">Avg. verification time</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-card-stack" style="position:relative;">
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="hero-card-avatar">BL</div>
+            <div>
+              <div class="hero-card-title">Property Verification Hub</div>
+              <div class="hero-card-sub">Live status — updated 2 mins ago</div>
+            </div>
+          </div>
+          <div class="prop-row">
+            <div class="prop-icon verified">✓</div>
+            <div class="prop-info">
+              <div class="prop-name">Plot 14B, Koramangala, Bengaluru</div>
+              <div class="prop-meta">3 BHK · ₹1.8 Cr · Registered 2021</div>
+            </div>
+            <span class="prop-badge verified">Verified</span>
+          </div>
+          <div class="prop-row">
+            <div class="prop-icon pending">⏳</div>
+            <div class="prop-info">
+              <div class="prop-name">Flat 22A, Anna Nagar, Chennai</div>
+              <div class="prop-meta">2 BHK · ₹95 L · Registered 2019</div>
+            </div>
+            <span class="prop-badge pending">Pending</span>
+          </div>
+          <div class="prop-row">
+            <div class="prop-icon flagged">⚠</div>
+            <div class="prop-info">
+              <div class="prop-name">Villa 7, Banjara Hills, Hyderabad</div>
+              <div class="prop-meta">4 BHK · ₹3.2 Cr · Disputed</div>
+            </div>
+            <span class="prop-badge flagged">Flagged</span>
+          </div>
+        </div>
+        <div class="floating-card fc-bottom">
+          <div class="fc-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--blue-600)"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <div class="fc-text-main">AI Fraud Shield Active</div>
+            <div class="fc-text-sub">Monitoring 1,247 documents</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-bar-inner">
+      <span class="trust-label">Integrated with</span>
+      <div class="trust-logos">
+        <span class="trust-logo">DILRMP</span>
+        <span class="trust-logo">RERA India</span>
+        <span class="trust-logo">NIC Gateway</span>
+        <span class="trust-logo">DigiLocker</span>
+        <span class="trust-logo">MCA21</span>
+        <span class="trust-logo">CERSAI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section>
+    <div class="section-inner">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">From search to verified ownership in 3 steps</h2>
+      <p class="section-sub">Our end-to-end platform handles document authentication, government record linking, and buyer-seller trust — all in one place.</p>
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-num">01</span>
+          <div class="how-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <h3>Search & Discover</h3>
+          <p>Search verified properties by location, budget, and type. Every listing is screened before it appears on BuildLedger.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">02</span>
+          <div class="how-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="white" stroke-width="1.5" fill="none"/></svg></div>
+          <h3>Upload Documents</h3>
+          <p>Upload sale deeds, encumbrance certificates, and mutation records. Our AI cross-references government databases instantly.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">03</span>
+          <div class="how-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke="white" stroke-width="1.5" fill="none"/></svg></div>
+          <h3>Get Verified Report</h3>
+          <p>Receive a comprehensive property verification report with ownership history, legal status, and a fraud risk score.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">04</span>
+          <div class="how-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="white" stroke-width="1.5" fill="none"/></svg></div>
+          <h3>Track Construction</h3>
+          <p>For under-construction properties, monitor real-time project progress, milestone updates, and regulatory compliance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES PREVIEW -->
+  <section style="background: var(--gray-50);">
+    <div class="section-inner">
+      <div class="section-label">Platform Features</div>
+      <h2 class="section-title">Everything you need to buy safely</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; margin-top:2.5rem;">
+        <div onclick="showPage('search')" style="background:white;border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+          <div style="width:44px;height:44px;background:var(--blue-100);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--blue-600)"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="var(--blue-600)" stroke-width="2" fill="none"/></svg>
+          </div>
+          <h3 style="font-size:1rem;font-weight:600;color:var(--gray-900);margin-bottom:.4rem;">Smart Property Search</h3>
+          <p style="font-size:.875rem;color:var(--gray-500);font-weight:300;">Filter by location, price, type, and verification status. Only show verified listings.</p>
+          <div style="margin-top:1rem;font-size:.8rem;color:var(--blue-500);font-weight:500;">Explore search →</div>
+        </div>
+        <div onclick="showPage('profile')" style="background:white;border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+          <div style="width:44px;height:44px;background:rgba(16,185,129,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke="#10b981" stroke-width="1.5" fill="none"/></svg>
+          </div>
+          <h3 style="font-size:1rem;font-weight:600;color:var(--gray-900);margin-bottom:.4rem;">Document Verification</h3>
+          <p style="font-size:.875rem;color:var(--gray-500);font-weight:300;">AI-powered authenticity checks against government land records and sub-registrar data.</p>
+          <div style="margin-top:1rem;font-size:.8rem;color:var(--accent-green);font-weight:500;">View property profile →</div>
+        </div>
+        <div onclick="showPage('construct')" style="background:white;border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+          <div style="width:44px;height:44px;background:rgba(245,158,11,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" stroke="#f59e0b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <h3 style="font-size:1rem;font-weight:600;color:var(--gray-900);margin-bottom:.4rem;">Construction Tracking</h3>
+          <p style="font-size:.875rem;color:var(--gray-500);font-weight:300;">Real-time milestone tracking, builder accountability, and RERA compliance monitoring.</p>
+          <div style="margin-top:1rem;font-size:.8rem;color:var(--accent-amber);font-weight:500;">Track projects →</div>
+        </div>
+        <div onclick="showPage('dashboard')" style="background:white;border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+          <div style="width:44px;height:44px;background:rgba(99,102,241,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none"/></svg>
+          </div>
+          <h3 style="font-size:1rem;font-weight:600;color:var(--gray-900);margin-bottom:.4rem;">User Dashboard</h3>
+          <p style="font-size:.875rem;color:var(--gray-500);font-weight:300;">Unified dashboard for buyers, builders, and agents with role-specific views and alerts.</p>
+          <div style="margin-top:1rem;font-size:.8rem;color:#6366f1;font-weight:500;">Open dashboard →</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="section-inner">
+      <div class="section-label">Testimonials</div>
+      <h2 class="section-title">Trusted by buyers, builders & agents</h2>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">BuildLedger saved us from a fraudulent sale deed. The AI caught a discrepancy in the EC that we would have missed entirely. We transacted with full confidence after the verified report.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">RK</div>
+            <div>
+              <div class="testi-name">Rajesh Kumar</div>
+              <div class="testi-role">Home Buyer, Bengaluru</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">As a builder, the construction tracking dashboard has completely changed how we communicate with buyers. They get real-time updates and we've seen 40% fewer support calls since onboarding.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">PM</div>
+            <div>
+              <div class="testi-name">Priya Mehta</div>
+              <div class="testi-role">Director, Skyline Developers</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★☆</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">The government record integration is the killer feature. When I show clients that we're pulling data directly from DILRMP, it builds instant trust. My closing rate improved significantly.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">AS</div>
+            <div>
+              <div class="testi-name">Arjun Sharma</div>
+              <div class="testi-role">Senior Agent, PropNest Realty</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="trust-indicators">
+        <div class="trust-ind">
+          <div class="trust-ind-num">48,000+</div>
+          <div class="trust-ind-label">Properties Verified</div>
+        </div>
+        <div class="trust-ind">
+          <div class="trust-ind-num">₹2.4T</div>
+          <div class="trust-ind-label">Value Secured</div>
+        </div>
+        <div class="trust-ind">
+          <div class="trust-ind-num">12,000+</div>
+          <div class="trust-ind-label">Active Users</div>
+        </div>
+        <div class="trust-ind">
+          <div class="trust-ind-num">99.2%</div>
+          <div class="trust-ind-label">User Satisfaction</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section style="background:var(--blue-600);padding:4rem clamp(1rem,4vw,3rem);">
+    <div class="section-inner" style="text-align:center;">
+      <h2 style="font-size:clamp(1.75rem,3vw,2.5rem);color:white;margin-bottom:1rem;">Start verifying properties today</h2>
+      <p style="color:rgba(255,255,255,.7);margin-bottom:2rem;font-size:1rem;font-weight:300;">Join thousands of buyers, builders, and agents who trust BuildLedger for safe real estate transactions.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="showPage('signup')">Create Free Account</button>
+        <button class="btn-ghost" onclick="showPage('pricing')">View Pricing</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-home -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: SEARCH -->
+<!-- =========================================== -->
+<div id="page-search" class="page">
+  <div style="padding-top:64px;">
+  <section class="search-section">
+    <div class="section-inner">
+      <div class="section-label" style="color:var(--blue-300);">Property Search</div>
+      <h2 class="section-title">Find Verified Properties</h2>
+      <p class="section-sub">Every listing on BuildLedger has been screened for legal clarity and ownership authenticity.</p>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          <input class="search-input" placeholder="Search by location, area, project name...">
+        </div>
+        <div class="search-filter">
+          <select><option>Any Price</option><option>Under ₹50L</option><option>₹50L–1Cr</option><option>₹1Cr–2Cr</option><option>₹2Cr+</option></select>
+        </div>
+        <div class="search-filter">
+          <select><option>Any Type</option><option>Apartment</option><option>Villa</option><option>Plot</option><option>Commercial</option></select>
+        </div>
+        <div class="search-filter">
+          <select><option>Any BHK</option><option>1 BHK</option><option>2 BHK</option><option>3 BHK</option><option>4+ BHK</option></select>
+        </div>
+        <button class="search-btn">Search</button>
+      </div>
+
+      <div class="filter-chips">
+        <span class="chip active">All Listings</span>
+        <span class="chip">✓ Verified Only</span>
+        <span class="chip">Under Construction</span>
+        <span class="chip">Ready to Move</span>
+        <span class="chip">RERA Registered</span>
+        <span class="chip">Gov. Linked</span>
+      </div>
+
+      <div class="prop-grid">
+        <!-- Property cards -->
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹1.85 Cr</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">3 BHK Apartment — Prestige Skyline</div>
+            <div class="prop-card-loc">📍 Koramangala, Bengaluru</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">1,650 sqft</span>
+              <span class="prop-tag">RERA: KRERA/PRJ/2022/0341</span>
+              <span class="prop-tag">Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#0f4288,#1d6fd4);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹94 L</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">2 BHK Flat — Sobha City</div>
+            <div class="prop-card-loc">📍 Anna Nagar, Chennai</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">1,100 sqft</span>
+              <span class="prop-tag">RERA Registered</span>
+              <span class="prop-tag">Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#042c53,#185fa5);">
+            <div class="prop-card-img-bg"></div>
+            <div style="position:absolute;top:.75rem;right:.75rem;background:rgba(245,158,11,.9);color:white;font-size:.7rem;font-weight:600;padding:.25rem .6rem;border-radius:999px;z-index:1;">Under Const.</div>
+            <div class="prop-card-price">₹3.2 Cr</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">4 BHK Villa — Embassy Springs</div>
+            <div class="prop-card-loc">📍 Devanahalli, Bengaluru</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">2,800 sqft</span>
+              <span class="prop-tag">68% Complete</span>
+              <span class="prop-tag">Dec 2025</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#0a2d5c,#0f4288);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹45 L</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">Plot 200 sqyd — Hyderabad North</div>
+            <div class="prop-card-loc">📍 Kompally, Hyderabad</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">200 sqyd</span>
+              <span class="prop-tag">Clear Title</span>
+              <span class="prop-tag">HMDA Approved</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#185fa5,#378add);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹1.2 Cr</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">3 BHK — DLF New Town Heights</div>
+            <div class="prop-card-loc">📍 New Town, Kolkata</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">1,450 sqft</span>
+              <span class="prop-tag">WBRERA</span>
+              <span class="prop-tag">Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#3b6d11,#639922);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge" style="background:rgba(245,158,11,.9);">⏳ Pending</div>
+            <div class="prop-card-price">₹2.75 Cr</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">Commercial Office — Cyber City</div>
+            <div class="prop-card-loc">📍 Sector 25, Gurugram</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">2,200 sqft</span>
+              <span class="prop-tag">Verification Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <!-- MAP SECTION -->
+  <section class="map-section">
+    <div class="section-inner">
+      <div class="section-label">Map View</div>
+      <h2 class="section-title">Properties by Location</h2>
+      <div class="map-container">
+        <div class="map-bg"></div>
+        <div class="map-grid-overlay"></div>
+        <div class="map-pin" style="top:30%;left:22%;">
+          <div class="pin-bubble verified-pin">₹1.85 Cr — Bengaluru</div>
+          <div class="pin-stem" style="color:var(--accent-green);"></div>
+        </div>
+        <div class="map-pin" style="top:55%;left:35%;">
+          <div class="pin-bubble">₹94 L — Chennai</div>
+          <div class="pin-stem" style="color:var(--blue-600);"></div>
+        </div>
+        <div class="map-pin" style="top:40%;left:55%;">
+          <div class="pin-bubble">₹3.2 Cr — Hyderabad</div>
+          <div class="pin-stem" style="color:var(--blue-600);"></div>
+        </div>
+        <div class="map-pin" style="top:20%;left:68%;">
+          <div class="pin-bubble verified-pin">₹1.2 Cr — Kolkata</div>
+          <div class="pin-stem" style="color:var(--accent-green);"></div>
+        </div>
+        <div class="map-pin" style="top:25%;left:42%;">
+          <div class="pin-bubble">₹2.75 Cr — Gurugram</div>
+          <div class="pin-stem" style="color:var(--blue-600);"></div>
+        </div>
+        <div class="map-legend">
+          <div class="map-legend-item"><div class="map-dot" style="background:var(--accent-green);"></div>Verified</div>
+          <div class="map-legend-item"><div class="map-dot" style="background:var(--blue-600);"></div>Standard</div>
+          <div class="map-legend-item"><div class="map-dot" style="background:var(--accent-amber);"></div>Pending</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+</div><!-- /page-search -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: PROPERTY PROFILE -->
+<!-- =========================================== -->
+<div id="page-profile" class="page">
+  <div style="padding-top:64px;">
+  <section class="profile-section">
+    <div class="section-inner">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <button onclick="showPage('search')" style="background:none;border:1px solid var(--gray-200);color:var(--gray-600);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">← Back to Search</button>
+        <span style="font-size:.85rem;color:var(--gray-500);">Koramangala, Bengaluru / 3 BHK Apartment</span>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;">
+        <div>
+          <h1 style="font-size:1.75rem;font-weight:700;color:var(--gray-900);margin-bottom:.35rem;">Prestige Skyline — Block A, Flat 304</h1>
+          <p style="color:var(--gray-500);font-size:.9rem;">Survey No. 142/3, Koramangala 5th Block, Bengaluru — 560095</p>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--gray-900);">₹1.85 Cr</div>
+          <div style="font-size:.8rem;color:var(--gray-500);">₹11,212 / sqft</div>
+          <div style="margin-top:.5rem;background:rgba(16,185,129,.1);color:var(--accent-green);padding:.35rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;display:inline-block;">✓ VERIFIED PROPERTY</div>
+        </div>
+      </div>
+
+      <div class="prop-profile-grid">
+        <div class="prop-profile-main">
+
+          <!-- Ownership History -->
+          <div class="prop-profile-card">
+            <h3><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg> Ownership History</h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-date">March 2023 — Present</div>
+                <div class="tl-event">Mr. Vikram Nair (Current Owner)</div>
+                <div class="tl-detail">Registered Sale Deed · Doc No. BNG/2023/88421 · Sub-Registrar, Koramangala</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">January 2019 – March 2023</div>
+                <div class="tl-event">Ms. Deepa Ramachandran</div>
+                <div class="tl-detail">Registered Sale Deed · Doc No. BNG/2019/44122 · Original allottee from builder</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">2016 – 2019</div>
+                <div class="tl-event">Prestige Estates Ltd. (Builder/Developer)</div>
+                <div class="tl-detail">Original construction and BBMP approval · Completion Certificate issued 2018</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">2013</div>
+                <div class="tl-event">Land Acquisition — Mr. H. Krishnappa</div>
+                <div class="tl-detail">Agricultural land converted to residential · Karnataka govt. order 2012</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents -->
+          <div class="prop-profile-card">
+            <h3><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg> Legal Documents</h3>
+            <div class="doc-row">
+              <div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg></div>
+              <div><div class="doc-name">Sale Deed (2023)</div><div class="doc-meta">Uploaded 12 Jan 2024 · PDF 2.4 MB</div></div>
+              <div class="doc-status authentic">✓ Authentic</div>
+            </div>
+            <div class="doc-row">
+              <div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg></div>
+              <div><div class="doc-name">Encumbrance Certificate (EC)</div><div class="doc-meta">Fetched from KAVERI Online · 15 Jan 2024</div></div>
+              <div class="doc-status authentic">✓ Authentic</div>
+            </div>
+            <div class="doc-row">
+              <div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg></div>
+              <div><div class="doc-name">Khata Certificate</div><div class="doc-meta">BBMP Khata No. 142/3/A · 2022</div></div>
+              <div class="doc-status authentic">✓ Authentic</div>
+            </div>
+            <div class="doc-row">
+              <div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg></div>
+              <div><div class="doc-name">Occupancy Certificate</div><div class="doc-meta">BBMP issued 2018 · Uploading in progress</div></div>
+              <div class="doc-status pending">⏳ Pending</div>
+            </div>
+            <div class="doc-row">
+              <div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)" stroke-width="1.5" fill="none"/></svg></div>
+              <div><div class="doc-name">RERA Registration Certificate</div><div class="doc-meta">KRERA/PRJ/2022/0341 · Valid till 2026</div></div>
+              <div class="doc-status authentic">✓ Authentic</div>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="prop-profile-card">
+            <h3>Property Value History</h3>
+            <div style="position:relative;width:100%;height:220px;">
+              <canvas id="valueChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="prop-sidebar">
+          <div class="sidebar-card">
+            <div class="verify-score">
+              <div class="score-ring">
+                <svg width="100" height="100" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#f0f7fe" stroke-width="10"/>
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#1d6fd4" stroke-width="10" stroke-dasharray="237" stroke-dashoffset="24" stroke-linecap="round"/>
+                </svg>
+                <div class="score-val">90</div>
+              </div>
+              <div class="verify-label">Trust Score</div>
+              <div class="verify-sub">High Confidence · 5 of 6 checks passed</div>
+            </div>
+            <div class="verify-checks">
+              <div class="check-row"><div class="check-icon ok"></div>Title clarity confirmed</div>
+              <div class="check-row"><div class="check-icon ok"></div>No encumbrances found</div>
+              <div class="check-row"><div class="check-icon ok"></div>RERA registered & active</div>
+              <div class="check-row"><div class="check-icon ok"></div>Ownership chain verified</div>
+              <div class="check-row"><div class="check-icon ok"></div>Tax dues cleared</div>
+              <div class="check-row"><div class="check-icon warn"></div>OC pending upload</div>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3 style="font-size:.9rem;font-weight:600;color:var(--gray-800);margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--gray-100);">Property Details</h3>
+            <div class="info-row"><span class="info-label">Type</span><span class="info-val">Apartment</span></div>
+            <div class="info-row"><span class="info-label">Super Area</span><span class="info-val">1,650 sqft</span></div>
+            <div class="info-row"><span class="info-label">Carpet Area</span><span class="info-val">1,310 sqft</span></div>
+            <div class="info-row"><span class="info-label">Floor</span><span class="info-val">3rd / 12</span></div>
+            <div class="info-row"><span class="info-label">Facing</span><span class="info-val">East</span></div>
+            <div class="info-row"><span class="info-label">Age</span><span class="info-val">5–7 years</span></div>
+            <div class="info-row"><span class="info-label">Legal Status</span><span class="info-val" style="color:var(--accent-green);font-weight:600;">Clear</span></div>
+          </div>
+
+          <div class="sidebar-card">
+            <button style="width:100%;background:var(--blue-600);color:white;padding:.85rem;border:none;border-radius:var(--radius-md);font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:.75rem;" onclick="showPage('signup')">Request Full Report</button>
+            <button style="width:100%;background:white;color:var(--blue-600);padding:.85rem;border:1.5px solid var(--blue-300);border-radius:var(--radius-md);font-size:.9rem;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;">Contact Agent</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  </div>
+</div><!-- /page-profile -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: CONSTRUCTION TRACKING -->
+<!-- =========================================== -->
+<div id="page-construct" class="page">
+  <div style="padding-top:64px;">
+  <section class="construct-section">
+    <div class="section-inner">
+      <div class="section-label">Construction Tracking</div>
+      <h2 class="section-title">Real-Time Project Progress</h2>
+      <p class="section-sub">Monitor every stage of your under-construction property — from foundation to handover — with builder accountability baked in.</p>
+
+      <div class="construct-grid">
+        <div>
+          <div class="project-card" style="margin-bottom:1.25rem;">
+            <div class="project-header">
+              <div><div class="project-name">Embassy Springs — Villa 7B</div><div class="project-loc">📍 Devanahalli, Bengaluru · Builder: Embassy Group</div></div>
+              <span class="project-status ps-active">Active</span>
+            </div>
+            <div class="progress-section">
+              <div class="progress-label"><span>Overall Progress</span><span style="font-weight:600;color:var(--blue-600);">68%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:68%;"></div></div>
+            </div>
+            <div class="milestone-list">
+              <div class="ms-item"><div class="ms-dot ms-done"></div><span class="ms-text">Foundation & Plinth</span><span class="ms-date">Mar 2024</span></div>
+              <div class="ms-item"><div class="ms-dot ms-done"></div><span class="ms-text">Superstructure Complete</span><span class="ms-date">Jul 2024</span></div>
+              <div class="ms-item"><div class="ms-dot ms-done"></div><span class="ms-text">Brickwork & Plastering</span><span class="ms-date">Oct 2024</span></div>
+              <div class="ms-item"><div class="ms-dot ms-current"></div><span class="ms-text" style="color:var(--blue-600);font-weight:500;">Flooring & Finishing</span><span class="ms-date">In Progress</span></div>
+              <div class="ms-item"><div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Electrical & Plumbing</span><span class="ms-date">Feb 2025</span></div>
+              <div class="ms-item"><div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Completion & Handover</span><span class="ms-date">May 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card">
+            <div class="project-header">
+              <div><div class="project-name">Prestige Falcon City — Block C</div><div class="project-loc">📍 Kanakapura Road, Bengaluru · Builder: Prestige</div></div>
+              <span class="project-status ps-review">Under Review</span>
+            </div>
+            <div class="progress-section">
+              <div class="progress-label"><span>Overall Progress</span><span style="font-weight:600;color:var(--gray-600);">34%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:34%;background:linear-gradient(90deg,var(--accent-amber),#fbbf24);"></div></div>
+            </div>
+            <div class="milestone-list">
+              <div class="ms-item"><div class="ms-dot ms-done"></div><span class="ms-text">Foundation & Plinth</span><span class="ms-date">Jan 2024</span></div>
+              <div class="ms-item"><div class="ms-dot ms-current"></div><span class="ms-text" style="color:var(--accent-amber);font-weight:500;">Superstructure (Floor 4/12)</span><span class="ms-date">In Progress</span></div>
+              <div class="ms-item"><div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Brickwork & Plastering</span><span class="ms-date">Jun 2025</span></div>
+              <div class="ms-item"><div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Finishing Works</span><span class="ms-date">Oct 2025</span></div>
+              <div class="ms-item"><div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Handover</span><span class="ms-date">Mar 2026</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;margin-bottom:1.25rem;">
+            <h3 style="font-size:1rem;font-weight:600;color:var(--gray-800);margin-bottom:1.25rem;">Monthly Construction Activity</h3>
+            <div style="position:relative;width:100%;height:220px;">
+              <canvas id="constructChart"></canvas>
+            </div>
+          </div>
+          <div style="background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-xl);padding:1.75rem;">
+            <h3 style="font-size:1rem;font-weight:600;color:var(--gray-800);margin-bottom:1rem;">Recent Updates</h3>
+            <div style="display:flex;flex-direction:column;gap:.75rem;">
+              <div style="background:white;border-radius:var(--radius-md);padding:1rem;border:1px solid var(--gray-100);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                  <span style="font-size:.875rem;font-weight:500;color:var(--gray-800);">Flooring work started</span>
+                  <span style="font-size:.75rem;color:var(--gray-400);">2 days ago</span>
+                </div>
+                <p style="font-size:.8rem;color:var(--gray-500);font-weight:300;">Italian marble flooring installation begun on ground floor. 3 photos uploaded by site engineer.</p>
+              </div>
+              <div style="background:white;border-radius:var(--radius-md);padding:1rem;border:1px solid var(--gray-100);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                  <span style="font-size:.875rem;font-weight:500;color:var(--gray-800);">RERA compliance audit</span>
+                  <span style="font-size:.75rem;color:var(--gray-400);">5 days ago</span>
+                </div>
+                <p style="font-size:.8rem;color:var(--gray-500);font-weight:300;">Quarterly RERA progress report filed. Project on-track as per registered timelines. No deviations noted.</p>
+              </div>
+              <div style="background:white;border-radius:var(--radius-md);padding:1rem;border:1px solid var(--gray-100);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                  <span style="font-size:.875rem;font-weight:500;color:var(--accent-amber);">Material delivery delay</span>
+                  <span style="font-size:.75rem;color:var(--gray-400);">8 days ago</span>
+                </div>
+                <p style="font-size:.8rem;color:var(--gray-500);font-weight:300;">Electrical fittings delayed by 2 weeks due to supply chain issues. Revised milestone: March 2025.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+</div><!-- /page-construct -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: DASHBOARD -->
+<!-- =========================================== -->
+<div id="page-dashboard" class="page">
+  <div style="padding-top:64px;">
+  <section class="dash-section">
+    <div class="section-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <div class="section-label">Dashboard</div>
+          <h2 class="section-title" style="margin-bottom:0;">Welcome, Vikram</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div style="position:relative;">
+            <button style="background:white;border:1px solid var(--gray-200);padding:.5rem .75rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--gray-700);">🔔 Alerts</button>
+            <span style="position:absolute;top:-4px;right:-4px;background:var(--accent-red);color:white;font-size:.65rem;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">3</span>
+          </div>
+          <button style="background:var(--blue-600);color:white;padding:.5rem 1.25rem;border-radius:var(--radius-md);font-size:.85rem;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">+ Add Property</button>
+        </div>
+      </div>
+
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="switchRole(this,'buyer')">Buyer</button>
+        <button class="role-tab" onclick="switchRole(this,'builder')">Builder</button>
+        <button class="role-tab" onclick="switchRole(this,'agent')">Agent</button>
+      </div>
+
+      <div id="dash-buyer">
+        <div class="dash-grid">
+          <div class="dash-stat"><div class="dash-stat-label">Saved Properties</div><div class="dash-stat-val">7</div><div class="dash-stat-change">+2 this week</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Verifications Done</div><div class="dash-stat-val">4</div><div class="dash-stat-change">+1 this week</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Active Alerts</div><div class="dash-stat-val">3</div><div class="dash-stat-change down">2 critical</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Documents Uploaded</div><div class="dash-stat-val">12</div><div class="dash-stat-change">All reviewed</div></div>
+        </div>
+        <div class="dash-main-grid">
+          <div class="dash-card">
+            <div class="dash-card-title">My Property Watchlist</div>
+            <table class="admin-table">
+              <thead><tr><th>Property</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Prestige Skyline 3BHK</td><td>₹1.85 Cr</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+                <tr><td>Sobha City 2BHK Chennai</td><td>₹94 L</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+                <tr><td>Embassy Springs Villa</td><td>₹3.2 Cr</td><td><span class="status-pill sp-pending">Under Const.</span></td><td><button onclick="showPage('construct')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">Track →</button></td></tr>
+                <tr><td>Cyber City Office Space</td><td>₹2.75 Cr</td><td><span class="status-pill sp-pending">Verifying</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Recent Notifications</div>
+            <div class="notif-row"><div class="notif-dot success"></div><div><div class="notif-text">Prestige Skyline EC verified successfully</div><div class="notif-time">2 hours ago</div></div></div>
+            <div class="notif-row"><div class="notif-dot warn"></div><div><div class="notif-text">Embassy Springs — construction delay of 2 weeks</div><div class="notif-time">1 day ago</div></div></div>
+            <div class="notif-row"><div class="notif-dot info"></div><div><div class="notif-text">New document uploaded for Cyber City listing</div><div class="notif-time">2 days ago</div></div></div>
+            <div class="notif-row"><div class="notif-dot info"></div><div><div class="notif-text">Price drop alert: Sobha City dropped ₹2 L</div><div class="notif-time">3 days ago</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dash-builder" style="display:none;">
+        <div class="dash-grid">
+          <div class="dash-stat"><div class="dash-stat-label">Active Projects</div><div class="dash-stat-val">5</div><div class="dash-stat-change">2 on-track</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Units Listed</div><div class="dash-stat-val">248</div><div class="dash-stat-change">+12 this month</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Sold / Booked</div><div class="dash-stat-val">187</div><div class="dash-stat-change">75% booking rate</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">RERA Compliance</div><div class="dash-stat-val">100%</div><div class="dash-stat-change">All filings current</div></div>
+        </div>
+        <div class="dash-main-grid">
+          <div class="dash-card">
+            <div class="dash-card-title">Project Overview</div>
+            <div style="position:relative;height:220px;"><canvas id="builderChart"></canvas></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Pending Actions</div>
+            <div class="notif-row"><div class="notif-dot warn"></div><div><div class="notif-text">Upload OC for Skyline Block A</div><div class="notif-time">Due today</div></div></div>
+            <div class="notif-row"><div class="notif-dot info"></div><div><div class="notif-text">RERA Q4 update for Falcon City</div><div class="notif-time">Due in 3 days</div></div></div>
+            <div class="notif-row"><div class="notif-dot info"></div><div><div class="notif-text">Respond to buyer query on Springs</div><div class="notif-time">2 days ago</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dash-agent" style="display:none;">
+        <div class="dash-grid">
+          <div class="dash-stat"><div class="dash-stat-label">Active Clients</div><div class="dash-stat-val">23</div><div class="dash-stat-change">+3 this week</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Deals in Pipeline</div><div class="dash-stat-val">8</div><div class="dash-stat-change">₹12.4 Cr total</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Closings (YTD)</div><div class="dash-stat-val">31</div><div class="dash-stat-change">+8 vs last year</div></div>
+          <div class="dash-stat"><div class="dash-stat-label">Verification Reports</div><div class="dash-stat-val">45</div><div class="dash-stat-change">38 shared</div></div>
+        </div>
+        <div class="dash-card" style="margin-top:0;">
+          <div class="dash-card-title">Client Activity</div>
+          <table class="admin-table">
+            <thead><tr><th>Client</th><th>Interested In</th><th>Last Activity</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Anita Desai</td><td>3 BHK Bengaluru</td><td>Yesterday</td><td><span class="status-pill sp-verified">Hot Lead</span></td></tr>
+              <tr><td>Rohan Pillai</td><td>Plot Hyderabad</td><td>2 days ago</td><td><span class="status-pill sp-pending">Negotiating</span></td></tr>
+              <tr><td>Meena Iyer</td><td>2 BHK Chennai</td><td>1 week ago</td><td><span class="status-pill sp-flagged">On Hold</span></td></tr>
+              <tr><td>Sanjay Gupta</td><td>Office Gurugram</td><td>3 days ago</td><td><span class="status-pill sp-pending">Verifying</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  </div>
+</div><!-- /page-dashboard -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: AI FRAUD DETECTION + GOV INTEGRATION -->
+<!-- =========================================== -->
+<div id="page-pricing" class="page">
+  <div style="padding-top:64px;">
+
+  <!-- AI FRAUD -->
+  <section class="ai-section">
+    <div class="section-inner">
+      <div class="section-label" style="color:var(--blue-300);">AI-Powered Protection</div>
+      <h2 class="section-title">Fraud Detection That Never Sleeps</h2>
+      <p class="section-sub">Our AI analyses ownership chains, cross-references 6 government databases, and flags anomalies in real-time — before you sign anything.</p>
+      <div class="ai-grid">
+        <div class="ai-visual">
+          <p style="font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1.25rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">AI Risk Assessment · Live Example</p>
+          <div class="ai-score-bar"><div class="ai-score-label"><span>Title Clarity</span><span>92%</span></div><div class="ai-score-track"><div class="ai-score-fill ai-fill-safe" style="width:92%;"></div></div></div>
+          <div class="ai-score-bar"><div class="ai-score-label"><span>Document Authenticity</span><span>88%</span></div><div class="ai-score-track"><div class="ai-score-fill ai-fill-safe" style="width:88%;"></div></div></div>
+          <div class="ai-score-bar"><div class="ai-score-label"><span>Ownership Chain Integrity</span><span>95%</span></div><div class="ai-score-track"><div class="ai-score-fill ai-fill-safe" style="width:95%;"></div></div></div>
+          <div class="ai-score-bar"><div class="ai-score-label"><span>Encumbrance Risk</span><span style="color:#fbbf24;">34%</span></div><div class="ai-score-track"><div class="ai-score-fill ai-fill-warn" style="width:34%;"></div></div></div>
+          <div class="ai-score-bar"><div class="ai-score-label"><span>Litigation History</span><span>5%</span></div><div class="ai-score-track"><div class="ai-score-fill ai-fill-safe" style="width:5%;"></div></div></div>
+          <div style="margin-top:1.5rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-md);padding:1rem;">
+            <div style="font-size:.8rem;font-weight:600;color:#34d399;margin-bottom:.25rem;">Overall Risk: LOW</div>
+            <div style="font-size:.8rem;color:rgba(255,255,255,.5);font-weight:300;">Recommended to proceed. Encumbrance flag requires manual review — one charge from 2018 still appears active. Contact sub-registrar to confirm release.</div>
+          </div>
+        </div>
+        <div class="ai-features">
+          <div class="ai-feature">
+            <div class="ai-feat-icon"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" stroke="var(--blue-300)" stroke-width="1.5" fill="none"/></svg></div>
+            <div><div class="ai-feat-title">Government Database Cross-Reference</div><div class="ai-feat-text">Automatically pulls and compares data from DILRMP, KAVERI, RERA portals, CERSAI, and sub-registrar records in parallel.</div></div>
+          </div>
+          <div class="ai-feature">
+            <div class="ai-feat-icon"><svg viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" fill="none" stroke="var(--blue-300)" stroke-width="1.5"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" fill="none" stroke="var(--blue-300)" stroke-width="1.5"/></svg></div>
+            <div><div class="ai-feat-title">Document Forgery Detection</div><div class="ai-feat-text">ML models trained on thousands of sale deeds detect tampering, altered dates, signature mismatches, and forged stamps with 98.6% accuracy.</div></div>
+          </div>
+          <div class="ai-feature">
+            <div class="ai-feat-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="var(--blue-300)" stroke-width="1.5"/></svg></div>
+            <div><div class="ai-feat-title">Real-Time Alert System</div><div class="ai-feat-text">Get instant notifications when ownership records change, new encumbrances appear, or litigation is filed against any property in your watchlist.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOV INTEGRATION -->
+  <section class="gov-section">
+    <div class="section-inner">
+      <div class="section-label">Government Integration</div>
+      <h2 class="section-title">Connected to Official Land Records</h2>
+      <p class="section-sub">BuildLedger integrates directly with national and state-level land administration systems for real-time data accuracy.</p>
+      <div class="gov-grid">
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2m-2 0h-2M5 21H3m2 0h2" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>DILRMP</h4><p>National land records modernisation portal</p></div>
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>RERA Portals</h4><p>All state RERA project registrations</p></div>
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>CERSAI</h4><p>Central registry of equitable mortgages</p></div>
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>DigiLocker</h4><p>Citizens' digital document vault</p></div>
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" fill="none"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>NIC Gateway</h4><p>National Informatics Centre data bridge</p></div>
+        <div class="gov-card"><div class="gov-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="white" stroke-width="1.5" fill="none"/></svg></div><h4>MCA21</h4><p>Company and builder entity verification</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section">
+    <div class="section-inner">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="section-sub">Choose the plan that fits your needs — whether you're a first-time buyer or a large developer.</p>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-plan">Starter</div>
+          <div class="pricing-price">₹999<span>/month</span></div>
+          <div class="pricing-desc">For individuals buying or monitoring 1–2 properties.</div>
+          <ul class="pricing-features">
+            <li>3 property verifications/month</li>
+            <li>Basic ownership history</li>
+            <li>Document upload (up to 10)</li>
+            <li>Email alerts for changes</li>
+            <li>Mobile app access</li>
+          </ul>
+          <button class="btn-plan outline" onclick="showPage('signup')">Get Started Free</button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-plan">Professional</div>
+          <div class="pricing-price">₹3,499<span>/month</span></div>
+          <div class="pricing-desc">For agents, consultants, and active investors managing multiple deals.</div>
+          <ul class="pricing-features">
+            <li>Unlimited verifications</li>
+            <li>Full AI fraud detection</li>
+            <li>Construction tracking</li>
+            <li>Priority government record sync</li>
+            <li>Client management dashboard</li>
+            <li>Real-time SMS + email alerts</li>
+            <li>Exportable reports (PDF)</li>
+          </ul>
+          <button class="btn-plan filled" onclick="showPage('signup')">Start 14-Day Trial</button>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-plan">Enterprise</div>
+          <div class="pricing-price">Custom</div>
+          <div class="pricing-desc">For builders, banks, and large real estate firms with volume needs.</div>
+          <ul class="pricing-features">
+            <li>All Professional features</li>
+            <li>API access & white-labelling</li>
+            <li>Bulk listing management</li>
+            <li>Dedicated account manager</li>
+            <li>Custom SLA & compliance</li>
+            <li>SSO & team permissions</li>
+            <li>Bank/NBFC integrations</li>
+          </ul>
+          <button class="btn-plan outline" onclick="showPage('signup')">Talk to Sales</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="admin-section">
+    <div class="section-inner">
+      <div class="section-label">Administration</div>
+      <h2 class="section-title">Admin Control Panel</h2>
+      <p class="section-sub">Full control over listings, verification queues, user management, and system health.</p>
+      <div class="admin-layout">
+        <div class="admin-sidebar">
+          <div class="admin-sidebar-title">Main Menu</div>
+          <div class="admin-nav-item active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Dashboard</div>
+          <div class="admin-nav-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Listings</div>
+          <div class="admin-nav-item"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Verifications</div>
+          <div class="admin-nav-item"><svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Users</div>
+          <div class="admin-nav-item"><svg viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Reports</div>
+          <div class="admin-nav-item"><svg viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Settings</div>
+        </div>
+        <div class="admin-main">
+          <div class="admin-topbar">
+            <h3>Verification Queue</h3>
+            <div class="admin-actions">
+              <button class="admin-btn ghost">Export CSV</button>
+              <button class="admin-btn primary">Bulk Approve</button>
+            </div>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr><th>Property ID</th><th>Address</th><th>Submitted By</th><th>Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="font-family:monospace;font-size:.8rem;">#BL-2024-0192</td><td>Prestige Skyline, Flat 304</td><td>Vikram Nair</td><td>Jan 15, 2024</td><td><span class="status-pill sp-verified">Verified</span></td><td><button style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">View</button></td></tr>
+              <tr><td style="font-family:monospace;font-size:.8rem;">#BL-2024-0193</td><td>Sobha City, 2BHK Chennai</td><td>Deepa R.</td><td>Jan 14, 2024</td><td><span class="status-pill sp-verified">Verified</span></td><td><button style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">View</button></td></tr>
+              <tr><td style="font-family:monospace;font-size:.8rem;">#BL-2024-0194</td><td>Embassy Springs, Villa 7B</td><td>Arun Mehta</td><td>Jan 12, 2024</td><td><span class="status-pill sp-pending">Pending</span></td><td><button style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">Review</button></td></tr>
+              <tr><td style="font-family:monospace;font-size:.8rem;">#BL-2024-0195</td><td>Cyber City Office, Sector 25</td><td>Sunita P.</td><td>Jan 10, 2024</td><td><span class="status-pill sp-flagged">Flagged</span></td><td><button style="font-size:.75rem;color:var(--accent-red);background:none;border:none;cursor:pointer;">Investigate</button></td></tr>
+              <tr><td style="font-family:monospace;font-size:.8rem;">#BL-2024-0196</td><td>DLF New Town, Kolkata</td><td>Rohit S.</td><td>Jan 9, 2024</td><td><span class="status-pill sp-pending">Pending</span></td><td><button style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">Review</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</div><!-- /page-pricing -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: LOGIN -->
+<!-- =========================================== -->
+<div id="page-login" class="page">
+  <div class="auth-page" style="padding-top:0;">
+    <div class="auth-left">
+      <div style="position:absolute;inset:0;opacity:.05;background-image:linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px);background-size:50px 50px;"></div>
+      <div class="auth-left-content">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:2.5rem;cursor:pointer;" onclick="showPage('home')">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+          </div>
+          <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+        </div>
+        <h2>Welcome back to secure real estate</h2>
+        <p>Log in to access your property verifications, construction tracking, and transaction history.</p>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">All data encrypted with AES-256</span></div>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">ISO 27001 certified infrastructure</span></div>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">Aadhaar-verified identity layer</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <h3>Log in to BuildLedger</h3>
+        <p>Enter your credentials to continue</p>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="••••••••">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <label style="font-size:.82rem;color:var(--gray-600);display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> Remember me</label>
+          <span style="font-size:.82rem;color:var(--blue-500);cursor:pointer;">Forgot password?</span>
+        </div>
+        <button class="btn-submit" onclick="showPage('dashboard')">Log In</button>
+        <div style="text-align:center;margin-top:1.25rem;font-size:.85rem;color:var(--gray-500);">Don't have an account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;" onclick="showPage('signup')">Sign up free</span></div>
+        <div class="auth-divider"><div class="auth-divider-line"></div><span class="auth-divider-text">or continue with</span><div class="auth-divider-line"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+          <button style="padding:.7rem;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);background:white;font-size:.875rem;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--gray-700);transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue-300)'" onmouseout="this.style.borderColor='var(--gray-200)'">Google</button>
+          <button style="padding:.7rem;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);background:white;font-size:.875rem;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--gray-700);transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue-300)'" onmouseout="this.style.borderColor='var(--gray-200)'">DigiLocker</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-login -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: SIGNUP -->
+<!-- =========================================== -->
+<div id="page-signup" class="page">
+  <div class="auth-page" style="padding-top:0;">
+    <div class="auth-left">
+      <div style="position:absolute;inset:0;opacity:.05;background-image:linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px);background-size:50px 50px;"></div>
+      <div class="auth-left-content">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:2.5rem;cursor:pointer;" onclick="showPage('home')">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+          </div>
+          <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+        </div>
+        <h2>India's most trusted property verification platform</h2>
+        <p>Join 12,000+ buyers, agents, and developers who verify properties before transacting.</p>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">Free starter plan — no credit card needed</span></div>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">3 property verifications included free</span></div>
+        <div class="auth-feature"><div class="auth-check"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none"/></svg></div><span class="auth-feature-text">Set up in under 2 minutes</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <h3>Create your account</h3>
+        <p>Start verifying properties for free today</p>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label" style="margin-bottom:.6rem;display:block;">I am a</label>
+          <div class="role-select">
+            <div class="role-option selected" onclick="selectRole(this)"><div class="role-option-icon">🏠</div><div class="role-option-text">Buyer</div></div>
+            <div class="role-option" onclick="selectRole(this)"><div class="role-option-icon">🏗️</div><div class="role-option-text">Builder</div></div>
+            <div class="role-option" onclick="selectRole(this)"><div class="role-option-icon">🤝</div><div class="role-option-text">Agent</div></div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Anil"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Kumar"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" placeholder="you@example.com"></div>
+        <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" type="tel" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="Min. 8 characters"></div>
+        <button class="btn-submit" onclick="showPage('dashboard')">Create Account — It's Free</button>
+        <p style="font-size:.75rem;color:var(--gray-400);text-align:center;margin-top:.75rem;">By signing up you agree to our Terms of Service and Privacy Policy</p>
+        <div style="text-align:center;margin-top:.75rem;font-size:.85rem;color:var(--gray-500);">Already have an account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;" onclick="showPage('login')">Log in</span></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-signup -->
+
+
+<!-- ========= FOOTER ========= -->
+<footer id="siteFooter">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;">
+          <div style="width:32px;height:32px;background:var(--blue-600);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+          </div>
+          <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:white;">Build<span style="color:var(--blue-400);">Ledger</span></span>
+        </div>
+        <p>Making property buying safer, transparent, and efficient through digital verification and AI-powered fraud detection.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul class="footer-links">
+          <li><a onclick="showPage('search')">Property Search</a></li>
+          <li><a onclick="showPage('profile')">Verification Reports</a></li>
+          <li><a onclick="showPage('construct')">Construction Tracking</a></li>
+          <li><a onclick="showPage('dashboard')">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul class="footer-links">
+          <li><a>About Us</a></li>
+          <li><a>Careers</a></li>
+          <li><a>Press</a></li>
+          <li><a>Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul class="footer-links">
+          <li><a>Terms of Service</a></li>
+          <li><a>Privacy Policy</a></li>
+          <li><a>RERA Compliance</a></li>
+          <li><a>Data Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-bottom-text">© 2024 BuildLedger Technologies Pvt. Ltd. · CIN: U74999KA2022PTC160001</span>
+      <div class="footer-badges">
+        <span class="footer-badge">ISO 27001</span>
+        <span class="footer-badge">RERA Partner</span>
+        <span class="footer-badge">DPIIT Recognised</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) {
+    page.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  // Show/hide footer & nav
+  const hideFooter = ['login','signup'];
+  document.getElementById('siteFooter').style.display = hideFooter.includes(id) ? 'none' : '';
+}
+
+function switchRole(el, role) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['buyer','builder','agent'].forEach(r => {
+    const el2 = document.getElementById('dash-' + r);
+    if (el2) el2.style.display = r === role ? 'block' : 'none';
+  });
+  if (role === 'builder' && !window.builderChartInit) {
+    window.builderChartInit = true;
+    setTimeout(initBuilderChart, 100);
+  }
+}
+
+function selectRole(el) {
+  document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Charts
+window.addEventListener('load', () => {
+  // Value history chart
+  const vc = document.getElementById('valueChart');
+  if (vc) {
+    new Chart(vc, {
+      type: 'line',
+      data: {
+        labels: ['2018','2019','2020','2021','2022','2023','2024'],
+        datasets: [{
+          label: 'Property Value (₹ Cr)',
+          data: [0.85, 0.95, 0.92, 1.1, 1.35, 1.6, 1.85],
+          borderColor: '#1d6fd4',
+          backgroundColor: 'rgba(29,111,212,.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#1d6fd4',
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { ticks: { callback: v => '₹' + v + 'Cr', font: { size: 11 } }, grid: { color: '#f0f0f4' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Construction chart
+  const cc = document.getElementById('constructChart');
+  if (cc) {
+    new Chart(cc, {
+      type: 'bar',
+      data: {
+        labels: ['Aug','Sep','Oct','Nov','Dec','Jan'],
+        datasets: [{
+          label: 'Activity Score',
+          data: [72, 85, 68, 90, 78, 88],
+          backgroundColor: '#1d6fd4',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { max: 100, ticks: { font: { size: 11 } }, grid: { color: '#f0f0f4' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+});
+
+function initBuilderChart() {
+  const bc = document.getElementById('builderChart');
+  if (bc && !bc._chartInitialized) {
+    bc._chartInitialized = true;
+    new Chart(bc, {
+      type: 'doughnut',
+      data: {
+        labels: ['Sold', 'Booked', 'Available'],
+        datasets: [{
+          data: [65, 22, 13],
+          backgroundColor: ['#10b981','#1d6fd4','#e5e7eb'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } }
+        },
+        cutout: '65%'
+      }
+    });
+  }
+}
+
+// Filter chips
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
