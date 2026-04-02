@@ -349,7 +349,17 @@
   .gov-card p { font-size: .78rem; color: var(--blue-600); font-weight: 300; }
 
   /* ========= ADMIN PANEL ========= */
-  .admin-section { background: var(--gray-50); }
+  .admin-section { padding: 4rem 0; background: var(--gray-50); border-top: 1px solid var(--gray-200); position: relative; }
+  .admin-blur-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(249, 250, 251, 0.4); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 10;
+    cursor: default;
+  }
+  .admin-blur-msg {
+    background: white; padding: 2rem; border-radius: var(--radius-lg);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); text-align: center; max-width: 350px;
+  }
   .admin-layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; margin-top: 2rem; background: white; border: 1px solid var(--gray-100); border-radius: var(--radius-xl); overflow: hidden; min-height: 480px; box-shadow: var(--shadow-sm); }
   .admin-sidebar { background: var(--gray-900); padding: 1.5rem 0; }
   .admin-sidebar-title { font-size: .7rem; font-weight: 600; color: var(--gray-600); letter-spacing: .1em; text-transform: uppercase; padding: 0 1.25rem; margin-bottom: .75rem; }
@@ -464,12 +474,17 @@
       <span class="nav-logo-text">Build<span>Ledger</span></span>
     </a>
     <div class="nav-links">
-      <a class="nav-link" onclick="showPage('search')">Search Properties</a>
-      <a class="nav-link" onclick="showPage('profile')">Verification</a>
-      <a class="nav-link" onclick="showPage('construct')">Construction</a>
-      <a class="nav-link" onclick="showPage('pricing')">Pricing</a>
-      <button class="nav-login" onclick="showPage('login')">Log In</button>
-      <button class="nav-cta" onclick="showPage('signup')">Get Started</button>
+      <span id="restricted-nav-links" style="display:none;align-items:center;gap:1.5rem;">
+        <a class="nav-link" onclick="showPage('dashboard')" style="font-weight:600;color:var(--blue-600);">Dashboard</a>
+        <a class="nav-link" onclick="showPage('search')">Search Properties</a>
+        <a class="nav-link" onclick="showPage('profile')">Verification</a>
+        <a class="nav-link" onclick="showPage('construct')">Construction</a>
+        <a class="nav-link" onclick="showPage('pricing')">Pricing</a>
+      </span>
+      <span id="nav-actions" style="display:flex;align-items:center;gap:1.5rem;">
+        <button class="nav-login" onclick="showPage('login')">Log In</button>
+        <button class="nav-cta" onclick="showPage('signup')">Get Started</button>
+      </span>
     </div>
   </div>
 </nav>
@@ -742,27 +757,27 @@
       <div class="search-bar">
         <div class="search-input-wrap">
           <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-          <input class="search-input" placeholder="Search by location, area, project name...">
+          <input id="search-input" class="search-input" placeholder="Search by location, area, project name...">
         </div>
         <div class="search-filter">
-          <select><option>Any Price</option><option>Under ₹50L</option><option>₹50L–1Cr</option><option>₹1Cr–2Cr</option><option>₹2Cr+</option></select>
+          <select id="search-price"><option>Any Price</option><option>Under ₹50L</option><option>₹50L–1Cr</option><option>₹1Cr–2Cr</option><option>₹2Cr+</option></select>
         </div>
         <div class="search-filter">
-          <select><option>Any Type</option><option>Apartment</option><option>Villa</option><option>Plot</option><option>Commercial</option></select>
+          <select id="search-type"><option>Any Type</option><option>Apartment</option><option>Villa</option><option>Plot</option><option>Commercial</option></select>
         </div>
         <div class="search-filter">
-          <select><option>Any BHK</option><option>1 BHK</option><option>2 BHK</option><option>3 BHK</option><option>4+ BHK</option></select>
+          <select id="search-bhk"><option>Any BHK</option><option>1 BHK</option><option>2 BHK</option><option>3 BHK</option><option>4+ BHK</option></select>
         </div>
-        <button class="search-btn">Search</button>
+        <button class="search-btn" onclick="performSearch()">Search</button>
       </div>
 
       <div class="filter-chips">
-        <span class="chip active">All Listings</span>
-        <span class="chip">✓ Verified Only</span>
-        <span class="chip">Under Construction</span>
-        <span class="chip">Ready to Move</span>
-        <span class="chip">RERA Registered</span>
-        <span class="chip">Gov. Linked</span>
+        <span class="chip active" onclick="toggleChip(this)">All Listings</span>
+        <span class="chip" onclick="toggleChip(this)">✓ Verified Only</span>
+        <span class="chip" onclick="toggleChip(this)">Under Construction</span>
+        <span class="chip" onclick="toggleChip(this)">Ready to Move</span>
+        <span class="chip" onclick="toggleChip(this)">RERA Registered</span>
+        <span class="chip" onclick="toggleChip(this)">Gov. Linked</span>
       </div>
 
       <div class="prop-grid">
@@ -862,6 +877,38 @@
             </div>
           </div>
         </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#5f1854,#912681);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹2.1 Cr</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">3 BHK Flat — Lodha Bella Vita</div>
+            <div class="prop-card-loc">📍 Pune, Maharashtra</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">1,350 sqft</span>
+              <span class="prop-tag">MahaRERA: P52100028242</span>
+              <span class="prop-tag">Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="prop-card" onclick="showPage('profile')">
+          <div class="prop-card-img" style="background:linear-gradient(135deg,#0e505a,#188494);">
+            <div class="prop-card-img-bg"></div>
+            <div class="prop-verified-badge">✓ Verified</div>
+            <div class="prop-card-price">₹85 L</div>
+          </div>
+          <div class="prop-card-body">
+            <div class="prop-card-title">2 BHK Apartment — Godrej Park</div>
+            <div class="prop-card-loc">📍 Noida Sector 150, UP</div>
+            <div class="prop-card-tags">
+              <span class="prop-tag">1,150 sqft</span>
+              <span class="prop-tag">UPRERA Registered</span>
+              <span class="prop-tag">Ready</span>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -914,18 +961,18 @@
   <section class="profile-section">
     <div class="section-inner">
       <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
-        <button onclick="showPage('search')" style="background:none;border:1px solid var(--gray-200);color:var(--gray-600);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">← Back to Search</button>
-        <span style="font-size:.85rem;color:var(--gray-500);">Koramangala, Bengaluru / 3 BHK Apartment</span>
+        <button onclick="history.back()" style="background:none;border:1px solid var(--gray-200);color:var(--gray-600);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">← Back</button>
+        <span id="profile-loc-meta" style="font-size:.85rem;color:var(--gray-500);">Koramangala, Bengaluru / 3 BHK Apartment</span>
       </div>
       <div style="display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;">
         <div>
-          <h1 style="font-size:1.75rem;font-weight:700;color:var(--gray-900);margin-bottom:.35rem;">Prestige Skyline — Block A, Flat 304</h1>
-          <p style="color:var(--gray-500);font-size:.9rem;">Survey No. 142/3, Koramangala 5th Block, Bengaluru — 560095</p>
+          <h1 id="profile-name" style="font-size:1.75rem;font-weight:700;color:var(--gray-900);margin-bottom:.35rem;">Prestige Skyline — Block A, Flat 304</h1>
+          <p id="profile-address" style="color:var(--gray-500);font-size:.9rem;">Survey No. 142/3, Koramangala 5th Block, Bengaluru — 560095</p>
         </div>
         <div style="margin-left:auto;text-align:right;">
-          <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--gray-900);">₹1.85 Cr</div>
+          <div id="profile-price" style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--gray-900);">₹1.85 Cr</div>
           <div style="font-size:.8rem;color:var(--gray-500);">₹11,212 / sqft</div>
-          <div style="margin-top:.5rem;background:rgba(16,185,129,.1);color:var(--accent-green);padding:.35rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;display:inline-block;">✓ VERIFIED PROPERTY</div>
+          <div id="profile-verified-badge" style="margin-top:.5rem;background:rgba(16,185,129,.1);color:var(--accent-green);padding:.35rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;display:inline-block;">✓ VERIFIED PROPERTY</div>
         </div>
       </div>
 
@@ -1008,7 +1055,7 @@
                   <circle cx="50" cy="50" r="42" fill="none" stroke="#f0f7fe" stroke-width="10"/>
                   <circle cx="50" cy="50" r="42" fill="none" stroke="#1d6fd4" stroke-width="10" stroke-dasharray="237" stroke-dashoffset="24" stroke-linecap="round"/>
                 </svg>
-                <div class="score-val">90</div>
+                <div id="profile-score-val" class="score-val">90</div>
               </div>
               <div class="verify-label">Trust Score</div>
               <div class="verify-sub">High Confidence · 5 of 6 checks passed</div>
@@ -1035,8 +1082,8 @@
           </div>
 
           <div class="sidebar-card">
-            <button style="width:100%;background:var(--blue-600);color:white;padding:.85rem;border:none;border-radius:var(--radius-md);font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:.75rem;" onclick="showPage('signup')">Request Full Report</button>
-            <button style="width:100%;background:white;color:var(--blue-600);padding:.85rem;border:1.5px solid var(--blue-300);border-radius:var(--radius-md);font-size:.9rem;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;">Contact Agent</button>
+            <button style="width:100%;background:var(--blue-600);color:white;padding:.85rem;border:none;border-radius:var(--radius-md);font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:.75rem;" onclick="alert('Full property verification report request has been sent! You will receive it via email within 24 hours.')">Request Full Report</button>
+            <button style="width:100%;background:white;color:var(--blue-600);padding:.85rem;border:1.5px solid var(--blue-300);border-radius:var(--radius-md);font-size:.9rem;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;" onclick="alert('Inquiry sent to RERA-certified agent. They will contact you shortly regarding the Koramangala site visit.')">Contact Agent</button>
           </div>
         </div>
 
@@ -1149,28 +1196,28 @@
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
         <div>
           <div class="section-label">Dashboard</div>
-          <h2 class="section-title" style="margin-bottom:0;">Welcome, Vikram</h2>
+          <h2 class="section-title" style="margin-bottom:0;" id="dash-welcome">Welcome, Vikram</h2>
         </div>
         <div style="display:flex;align-items:center;gap:.75rem;">
-          <div style="position:relative;">
-            <button style="background:white;border:1px solid var(--gray-200);padding:.5rem .75rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--gray-700);">🔔 Alerts</button>
+          <div style="position:relative; cursor:pointer;" onclick="scrollToAlerts()">
+            <button style="background:white;border:1px solid var(--gray-200);padding:.5rem .75rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--gray-700);pointer-events:none;">🔔 Alerts</button>
             <span style="position:absolute;top:-4px;right:-4px;background:var(--accent-red);color:white;font-size:.65rem;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">3</span>
           </div>
-          <button style="background:var(--blue-600);color:white;padding:.5rem 1.25rem;border-radius:var(--radius-md);font-size:.85rem;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">+ Add Property</button>
+          <button onclick="showPage('add-property')" style="background:var(--blue-600);color:white;padding:.5rem 1.25rem;border-radius:var(--radius-md);font-size:.85rem;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">+ Add Property</button>
         </div>
       </div>
 
       <div class="role-tabs">
-        <button class="role-tab active" onclick="switchRole(this,'buyer')">Buyer</button>
-        <button class="role-tab" onclick="switchRole(this,'builder')">Builder</button>
-        <button class="role-tab" onclick="switchRole(this,'agent')">Agent</button>
+        <button id="tab-buyer" class="role-tab active" onclick="switchRole(this,'buyer')">Buyer</button>
+        <button id="tab-builder" class="role-tab" onclick="switchRole(this,'builder')">Builder</button>
+        <button id="tab-agent" class="role-tab" onclick="switchRole(this,'agent')">Agent</button>
       </div>
 
       <div id="dash-buyer">
         <div class="dash-grid">
           <div class="dash-stat"><div class="dash-stat-label">Saved Properties</div><div class="dash-stat-val">7</div><div class="dash-stat-change">+2 this week</div></div>
           <div class="dash-stat"><div class="dash-stat-label">Verifications Done</div><div class="dash-stat-val">4</div><div class="dash-stat-change">+1 this week</div></div>
-          <div class="dash-stat"><div class="dash-stat-label">Active Alerts</div><div class="dash-stat-val">3</div><div class="dash-stat-change down">2 critical</div></div>
+          <div class="dash-stat" onclick="scrollToAlerts()" style="cursor:pointer;"><div class="dash-stat-label">Active Alerts</div><div class="dash-stat-val">3</div><div class="dash-stat-change down">2 critical</div></div>
           <div class="dash-stat"><div class="dash-stat-label">Documents Uploaded</div><div class="dash-stat-val">12</div><div class="dash-stat-change">All reviewed</div></div>
         </div>
         <div class="dash-main-grid">
@@ -1179,14 +1226,14 @@
             <table class="admin-table">
               <thead><tr><th>Property</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>
-                <tr><td>Prestige Skyline 3BHK</td><td>₹1.85 Cr</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
-                <tr><td>Sobha City 2BHK Chennai</td><td>₹94 L</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+                <tr><td>Prestige Skyline 3BHK</td><td>₹1.85 Cr</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="viewProperty('Prestige Skyline 3BHK')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+                <tr><td>Sobha City 2BHK Chennai</td><td>₹94 L</td><td><span class="status-pill sp-verified">Verified</span></td><td><button onclick="viewProperty('Sobha City 2BHK Chennai')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
                 <tr><td>Embassy Springs Villa</td><td>₹3.2 Cr</td><td><span class="status-pill sp-pending">Under Const.</span></td><td><button onclick="showPage('construct')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">Track →</button></td></tr>
-                <tr><td>Cyber City Office Space</td><td>₹2.75 Cr</td><td><span class="status-pill sp-pending">Verifying</span></td><td><button onclick="showPage('profile')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
+                <tr><td>Cyber City Office Space</td><td>₹2.75 Cr</td><td><span class="status-pill sp-pending">Verifying</span></td><td><button onclick="viewProperty('Cyber City Office Space')" style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View →</button></td></tr>
               </tbody>
             </table>
           </div>
-          <div class="dash-card">
+          <div class="dash-card" id="recent-notifications-section">
             <div class="dash-card-title">Recent Notifications</div>
             <div class="notif-row"><div class="notif-dot success"></div><div><div class="notif-text">Prestige Skyline EC verified successfully</div><div class="notif-time">2 hours ago</div></div></div>
             <div class="notif-row"><div class="notif-dot warn"></div><div><div class="notif-text">Embassy Springs — construction delay of 2 weeks</div><div class="notif-time">1 day ago</div></div></div>
@@ -1322,7 +1369,7 @@
             <li>Email alerts for changes</li>
             <li>Mobile app access</li>
           </ul>
-          <button class="btn-plan outline" onclick="showPage('signup')">Get Started Free</button>
+          <button class="btn-plan outline" onclick="handlePricing('Starter', '₹999')">Get Started Free</button>
         </div>
         <div class="pricing-card featured">
           <div class="pricing-badge">Most Popular</div>
@@ -1338,7 +1385,7 @@
             <li>Real-time SMS + email alerts</li>
             <li>Exportable reports (PDF)</li>
           </ul>
-          <button class="btn-plan filled" onclick="showPage('signup')">Start 14-Day Trial</button>
+          <button class="btn-plan filled" onclick="handlePricing('Professional', '₹3,499')">Start 14-Day Trial</button>
         </div>
         <div class="pricing-card">
           <div class="pricing-plan">Enterprise</div>
@@ -1353,7 +1400,8 @@
             <li>SSO & team permissions</li>
             <li>Bank/NBFC integrations</li>
           </ul>
-          <button class="btn-plan outline" onclick="showPage('signup')">Talk to Sales</button>
+          <button class="btn-plan outline" onclick="handlePricing('Enterprise', 'Custom')">Talk to Sales</button>
+        </div>
         </div>
       </div>
     </div>
@@ -1361,6 +1409,14 @@
 
   <!-- ADMIN -->
   <section class="admin-section">
+    <div class="admin-blur-overlay" id="admin-lock-overlay" style="display: flex;">
+       <div class="admin-blur-msg">
+         <div style="font-size:2rem; margin-bottom:1rem;">🔒</div>
+         <h3 style="margin-bottom:.5rem; color:var(--gray-900);">Account Required</h3>
+         <p style="color:var(--gray-500); font-size:.9rem; margin-bottom:1.5rem;">The Administration control panel is only available to registered users with appropriate permissions.</p>
+         <button class="nav-cta" onclick="showPage('login')" style="width:100%;">Log In to Access</button>
+       </div>
+    </div>
     <div class="section-inner">
       <div class="section-label">Administration</div>
       <h2 class="section-title">Admin Control Panel</h2>
@@ -1405,6 +1461,44 @@
 
 
 <!-- =========================================== -->
+<!-- PAGE: PAYMENT PORTAL -->
+<!-- =========================================== -->
+<div id="page-payment" class="page">
+  <div style="padding-top:100px; padding-bottom:5rem; max-width:600px; margin:0 auto; padding-left:1rem; padding-right:1rem;">
+    <div style="background:white; border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:2.5rem; box-shadow:0 10px 15px -3px rgba(0,0,0,.1);">
+      <div style="text-align:center; margin-bottom:2rem;">
+        <div style="width:60px; height:60px; background:var(--blue-50); color:var(--blue-600); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <h2 style="font-size:1.5rem; font-weight:700; color:var(--gray-900);">Secure Payment Portal</h2>
+        <p id="payment-plan-desc" style="color:var(--gray-500); font-size:.9rem; margin-top:.5rem;">Completing purchase for Professional Plan</p>
+      </div>
+      
+      <div style="margin-bottom:1.5rem;">
+        <label class="form-label">Cardholder Name</label>
+        <input class="form-input" placeholder="e.g. Vikram Nair" id="pay-name">
+      </div>
+      <div style="margin-bottom:1.5rem;">
+        <label class="form-label">Card Number</label>
+        <input class="form-input" placeholder="0000 0000 0000 0000">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-input" placeholder="MM / YY"></div>
+        <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="***"></div>
+      </div>
+      
+      <div style="background:var(--gray-50); border-radius:var(--radius-md); padding:1rem; margin:1.5rem 0; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:500; color:var(--gray-700);">Total Amount</span>
+        <span id="payment-total" style="font-weight:700; font-size:1.2rem; color:var(--blue-600);">₹3,499</span>
+      </div>
+      
+      <button class="btn-submit" onclick="confirmPayment()" style="width:100%;">Authorize Payment</button>
+      <p style="text-align:center; font-size:.75rem; color:var(--gray-400); margin-top:1rem;">Your payment is encrypted and secured by BuildLedger Guard. No card details are stored on our servers.</p>
+    </div>
+  </div>
+</div><!-- /page-payment -->
+
+<!-- =========================================== -->
 <!-- PAGE: LOGIN -->
 <!-- =========================================== -->
 <div id="page-login" class="page">
@@ -1431,7 +1525,7 @@
         <p>Enter your credentials to continue</p>
         <div class="form-group">
           <label class="form-label">Email Address</label>
-          <input class="form-input" type="email" placeholder="you@example.com">
+          <input id="login-email" class="form-input" type="email" placeholder="you@example.com">
         </div>
         <div class="form-group">
           <label class="form-label">Password</label>
@@ -1441,7 +1535,7 @@
           <label style="font-size:.82rem;color:var(--gray-600);display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> Remember me</label>
           <span style="font-size:.82rem;color:var(--blue-500);cursor:pointer;">Forgot password?</span>
         </div>
-        <button class="btn-submit" onclick="showPage('dashboard')">Log In</button>
+        <button class="btn-submit" onclick="doLogin()">Log In</button>
         <div style="text-align:center;margin-top:1.25rem;font-size:.85rem;color:var(--gray-500);">Don't have an account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;" onclick="showPage('signup')">Sign up free</span></div>
         <div class="auth-divider"><div class="auth-divider-line"></div><span class="auth-divider-text">or continue with</span><div class="auth-divider-line"></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
@@ -1488,19 +1582,73 @@
           </div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Anil"></div>
-          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Kumar"></div>
+          <div class="form-group"><label class="form-label">First Name</label><input id="signup-fname" class="form-input" placeholder="Anil"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input id="signup-lname" class="form-input" placeholder="Kumar"></div>
         </div>
-        <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" placeholder="you@example.com"></div>
-        <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" type="tel" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input id="signup-email" class="form-input" type="email" placeholder="you@example.com"></div>
+        <div class="form-group"><label class="form-label">Mobile Number</label><input id="signup-phone" class="form-input" type="tel" placeholder="+91 98765 43210"></div>
         <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="Min. 8 characters"></div>
-        <button class="btn-submit" onclick="showPage('dashboard')">Create Account — It's Free</button>
+        <button class="btn-submit" onclick="doSignup()">Create Account — It's Free</button>
         <p style="font-size:.75rem;color:var(--gray-400);text-align:center;margin-top:.75rem;">By signing up you agree to our Terms of Service and Privacy Policy</p>
         <div style="text-align:center;margin-top:.75rem;font-size:.85rem;color:var(--gray-500);">Already have an account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;" onclick="showPage('login')">Log in</span></div>
       </div>
     </div>
   </div>
 </div><!-- /page-signup -->
+
+
+<!-- =========================================== -->
+<!-- PAGE: ADD PROPERTY -->
+<!-- =========================================== -->
+<div id="page-add-property" class="page">
+  <div style="padding-top:100px; padding-bottom:5rem; max-width:800px; margin:0 auto; padding-left:1rem; padding-right:1rem; min-height:60vh;">
+    <div style="margin-bottom:1.5rem;">
+      <button onclick="showPage('dashboard')" style="background:none;border:1px solid var(--gray-200);color:var(--gray-600);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">← Back to Dashboard</button>
+    </div>
+    <div class="section-label" style="color:var(--blue-500); margin-bottom:.5rem;">Portfolio Management</div>
+    <h1 style="font-size:2.5rem; font-weight:700; color:var(--gray-900); margin-bottom:2rem;">Add New Property</h1>
+    
+    <div style="background:white; border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:2rem; margin-bottom:3rem; box-shadow:0 4px 6px -1px rgba(0,0,0,.05);">
+       <div class="form-row">
+         <div class="form-group"><label class="form-label">Project / Property Name</label><input id="add-prop-name" class="form-input" placeholder="e.g. Prestige Skyline 3BHK"></div>
+         <div class="form-group"><label class="form-label">Price</label><input id="add-prop-price" class="form-input" placeholder="e.g. ₹1.85 Cr"></div>
+       </div>
+       <div class="form-row">
+         <div class="form-group"><label class="form-label">Location</label><input id="add-prop-loc" class="form-input" placeholder="e.g. Bengaluru"></div>
+         <div class="form-group"><label class="form-label">Property Type</label>
+           <select id="add-prop-type" class="form-input" style="appearance:auto;">
+             <option>Apartment</option><option>Villa</option><option>Plot</option><option>Commercial</option>
+           </select>
+         </div>
+       </div>
+       <button class="btn-submit" onclick="submitNewProperty()">Save & Add to Portfolio</button>
+    </div>
+
+    <h2 style="font-size:1.5rem; font-weight:600; color:var(--gray-800); margin-bottom:1rem;">Recently Added Properties</h2>
+    <div style="background:white; border:1px solid var(--gray-200); border-radius:var(--radius-lg); overflow:hidden;">
+      <table class="admin-table" style="margin:0; width:100%;">
+        <thead><tr><th>Property Name</th><th>Location</th><th>Price</th><th>Status</th></tr></thead>
+        <tbody id="recently-added-tbody">
+          <tr><td colspan="4" style="text-align:center;color:var(--gray-400);padding:2rem;">No properties added yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div><!-- /page-add-property -->
+
+<!-- =========================================== -->
+<!-- PAGE: INFO / STATIC CONTENT -->
+<!-- =========================================== -->
+<div id="page-info" class="page">
+  <div style="padding-top:100px; padding-bottom:5rem; max-width:800px; margin:0 auto; padding-left:1rem; padding-right:1rem; min-height:60vh;">
+    <div class="section-label" style="color:var(--blue-500); margin-bottom:.5rem;" id="info-category">Company</div>
+    <h1 style="font-size:2.5rem; font-weight:700; color:var(--gray-900); margin-bottom:2rem;" id="info-title">About Us</h1>
+    <div style="font-size:1.05rem; color:var(--gray-600); line-height:1.8; font-weight:300; display:flex; flex-direction:column; gap:1.5rem;" id="info-body">
+      <!-- dynamic content goes here -->
+    </div>
+  </div>
+</div><!-- /page-info -->
 
 
 <!-- ========= FOOTER ========= -->
@@ -1528,19 +1676,19 @@
       <div class="footer-col">
         <h4>Company</h4>
         <ul class="footer-links">
-          <li><a>About Us</a></li>
-          <li><a>Careers</a></li>
-          <li><a>Press</a></li>
-          <li><a>Contact</a></li>
+          <li><a onclick="showInfoPage('Company', 'About Us')">About Us</a></li>
+          <li><a onclick="showInfoPage('Company', 'Careers')">Careers</a></li>
+          <li><a onclick="showInfoPage('Company', 'Press')">Press</a></li>
+          <li><a onclick="showInfoPage('Company', 'Contact')">Contact</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
         <ul class="footer-links">
-          <li><a>Terms of Service</a></li>
-          <li><a>Privacy Policy</a></li>
-          <li><a>RERA Compliance</a></li>
-          <li><a>Data Security</a></li>
+          <li><a onclick="showInfoPage('Legal', 'Terms of Service')">Terms of Service</a></li>
+          <li><a onclick="showInfoPage('Legal', 'Privacy Policy')">Privacy Policy</a></li>
+          <li><a onclick="showInfoPage('Legal', 'RERA Compliance')">RERA Compliance</a></li>
+          <li><a onclick="showInfoPage('Legal', 'Data Security')">Data Security</a></li>
         </ul>
       </div>
     </div>
@@ -1556,17 +1704,348 @@
 </footer>
 
 <script>
-function showPage(id) {
+let loggedInUser = localStorage.getItem('bl_user') || null;
+let registeredUser = null;
+let loggedInRoles = JSON.parse(localStorage.getItem('bl_roles')) || ['buyer', 'builder', 'agent'];
+
+function updateUserUI() {
+  const actionsContainer = document.getElementById('nav-actions');
+  const restrictedNav = document.getElementById('restricted-nav-links');
+  const dashWelcome = document.getElementById('dash-welcome');
+  
+  if (loggedInUser) {
+    if (restrictedNav) restrictedNav.style.display = 'flex';
+    if (actionsContainer) {
+      actionsContainer.innerHTML = `<span style="font-weight:600;color:var(--blue-600);">👤 ${loggedInUser}</span> <button class="nav-link" style="border:none;background:none;font-family:'DM Sans',sans-serif;" onclick="doLogout()">Log Out</button>`;
+    }
+    if (dashWelcome) {
+      dashWelcome.innerText = `Welcome, ${loggedInUser}`;
+    }
+    
+    // Persist session
+    localStorage.setItem('bl_user', loggedInUser);
+    localStorage.setItem('bl_roles', JSON.stringify(loggedInRoles));
+
+    // Show/Hide admin overlay on pricing page
+    const adminOverlay = document.getElementById('admin-lock-overlay');
+    if (adminOverlay) adminOverlay.style.display = 'none';
+    
+    // Apply role-based access control to the dashboard tabs
+    const tabBuyer = document.getElementById('tab-buyer');
+    const tabBuilder = document.getElementById('tab-builder');
+    const tabAgent = document.getElementById('tab-agent');
+    
+    if (tabBuyer) tabBuyer.style.display = loggedInRoles.includes('buyer') ? 'inline-block' : 'none';
+    if (tabBuilder) tabBuilder.style.display = loggedInRoles.includes('builder') ? 'inline-block' : 'none';
+    if (tabAgent) tabAgent.style.display = loggedInRoles.includes('agent') ? 'inline-block' : 'none';
+    
+    // Auto-switch to the first allowed role if current role is hidden
+    if (loggedInRoles.length > 0) {
+      const activeTabStr = document.querySelector('.role-tab.active')?.innerText.toLowerCase();
+      if (!loggedInRoles.includes(activeTabStr)) {
+        const firstTab = document.getElementById('tab-' + loggedInRoles[0]);
+        if (firstTab) switchRole(firstTab, loggedInRoles[0]);
+      }
+    }
+    
+  } else {
+    if (restrictedNav) restrictedNav.style.display = 'none';
+    if (actionsContainer) {
+      actionsContainer.innerHTML = `<button class="nav-login" onclick="showPage('login')">Log In</button>
+      <button class="nav-cta" onclick="showPage('signup')">Get Started</button>`;
+    }
+    if (dashWelcome) {
+      dashWelcome.innerText = `Welcome, Guest`;
+    }
+    const adminOverlay = document.getElementById('admin-lock-overlay');
+    if (adminOverlay) adminOverlay.style.display = 'flex';
+
+    localStorage.removeItem('bl_user');
+    localStorage.removeItem('bl_roles');
+  }
+}
+
+function doLogin() {
+  const emailInput = document.getElementById('login-email');
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput || !emailInput.value.trim()) {
+    alert("Please enter your email address to log in.");
+    return;
+  }
+  if (!emailRegex.test(emailInput.value.trim())) {
+    alert("Please enter a valid email address.");
+    return;
+  }
+  
+  if (registeredUser) {
+    loggedInUser = registeredUser;
+  } else {
+    let namePart = emailInput.value.split('@')[0].replace(/\./g, ' ');
+    loggedInUser = namePart.replace(/\b\w/g, c => c.toUpperCase());
+    loggedInRoles = ['buyer', 'builder', 'agent']; // Give full access to legacy users for demo
+  }
+  updateUserUI();
+  showPage('dashboard');
+}
+
+function doSignup() {
+  const fName = document.getElementById('signup-fname');
+  const lName = document.getElementById('signup-lname');
+  const emailInput = document.getElementById('signup-email');
+  const phoneInput = document.getElementById('signup-phone');
+  
+  if (!fName || !fName.value.trim()) {
+    alert("Please enter your First Name to create an account.");
+    return;
+  }
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput || !emailRegex.test(emailInput.value.trim())) {
+    alert("Please enter a valid email address (e.g. you@example.com).");
+    return;
+  }
+
+  const phoneRegex = /^\+?[\d\s\-]{10,15}$/;
+  if (!phoneInput || !phoneRegex.test(phoneInput.value.trim())) {
+    alert("Please enter a valid mobile number (10 digits).");
+    return;
+  }
+  
+  // Capture selected roles
+  const activeRoleEls = document.querySelectorAll('.role-option.selected .role-option-text');
+  loggedInRoles = Array.from(activeRoleEls).map(el => el.innerText.toLowerCase());
+  
+  if (loggedInRoles.length === 0) {
+    loggedInRoles = ['buyer']; // Default safeguard
+  }
+  
+  if (fName && fName.value) {
+    registeredUser = fName.value + (lName && lName.value ? ' ' + lName.value : '');
+  } else {
+    registeredUser = 'New User';
+  }
+  showPage('login');
+}
+
+function doLogout() {
+  loggedInUser = null;
+  updateUserUI();
+  showPage('home');
+}
+
+function performSearch() {
+  const query = document.getElementById('search-input')?.value.toLowerCase() || '';
+  const queryTerms = query.split(/\s+/).filter(t => t.length > 0);
+  
+  const priceFilter = document.getElementById('search-price')?.value || 'Any Price';
+  const typeFilter = document.getElementById('search-type')?.value || 'Any Type';
+  const bhkFilter = document.getElementById('search-bhk')?.value || 'Any BHK';
+
+  const activeChips = Array.from(document.querySelectorAll('.filter-chips .chip.active')).map(c => c.innerText);
+  const isVerifiedOnly = activeChips.includes('✓ Verified Only');
+  const isUnderConstruction = activeChips.includes('Under Construction');
+  const isReady = activeChips.includes('Ready to Move');
+  const isRERA = activeChips.includes('RERA Registered');
+
+  const cards = document.querySelectorAll('.prop-grid .prop-card');
+  
+  cards.forEach(card => {
+    const textContent = card.innerText.toLowerCase();
+    
+    const priceText = card.querySelector('.prop-card-price')?.innerText || '';
+    let priceInLakhs = 0;
+    
+    if (priceText.includes('Cr')) {
+      const val = parseFloat(priceText.replace(/[^\d\.]/g, ''));
+      priceInLakhs = val * 100;
+    } else if (priceText.includes('L')) {
+      priceInLakhs = parseFloat(priceText.replace(/[^\d\.]/g, ''));
+    }
+    
+    let matchesQuery = queryTerms.length === 0 || queryTerms.every(term => textContent.includes(term));
+    
+    let matchesPrice = true;
+    if (priceFilter === 'Under ₹50L') matchesPrice = priceInLakhs > 0 && priceInLakhs < 50;
+    else if (priceFilter === '₹50L–1Cr') matchesPrice = priceInLakhs >= 50 && priceInLakhs < 100;
+    else if (priceFilter === '₹1Cr–2Cr') matchesPrice = priceInLakhs >= 100 && priceInLakhs <= 200;
+    else if (priceFilter === '₹2Cr+') matchesPrice = priceInLakhs > 200;
+
+    let matchesType = true;
+    if (typeFilter !== 'Any Type') {
+        matchesType = textContent.includes(typeFilter.toLowerCase());
+    }
+    
+    let matchesBhk = true;
+    if (bhkFilter !== 'Any BHK') {
+       if (bhkFilter === '4+ BHK') {
+          matchesBhk = textContent.includes('4 bhk') || textContent.includes('5 bhk');
+       } else {
+          matchesBhk = textContent.includes(bhkFilter.toLowerCase());
+       }
+    }
+    
+    let matchesChips = true;
+    if (isVerifiedOnly && !textContent.includes('✓ verified')) matchesChips = false;
+    if (isUnderConstruction && !textContent.includes('under const')) matchesChips = false;
+    if (isReady && !textContent.includes('ready')) matchesChips = false;
+    if (isRERA && !textContent.includes('rera')) matchesChips = false;
+    if (activeChips.includes('Gov. Linked') && !(textContent.includes('hmda') || textContent.includes('rera') || textContent.includes('✓ verified'))) {
+      matchesChips = false;
+    }
+
+    if (matchesQuery && matchesPrice && matchesType && matchesBhk && matchesChips) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+function toggleChip(element) {
+  if (element.innerText === 'All Listings') {
+    document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+    element.classList.add('active');
+  } else {
+    document.querySelector('.filter-chips .chip:first-child').classList.remove('active');
+    element.classList.toggle('active');
+    
+    const activeChips = document.querySelectorAll('.filter-chips .chip.active');
+    if (activeChips.length === 0) {
+      document.querySelector('.filter-chips .chip:first-child').classList.add('active');
+    }
+  }
+  performSearch();
+}
+
+function showInfoPage(category, title) {
+  document.getElementById('info-category').innerText = category;
+  document.getElementById('info-title').innerText = title;
+  
+  let content = '';
+  if (title === 'About Us') {
+    content = '<p><b>BuildLedger</b> is India’s first digitally native real estate verification platform. Founded in 2024, our mission is to eliminate fraud and delays in property transactions by providing absolute transparency through direct government integration and AI-driven document analysis.</p><p>We believe that buying a home or investing in land should be the most secure transaction you ever make.</p>';
+  } else if (title === 'Careers') {
+    content = '<p>We are a passionate team of engineers, legal experts, and real estate veterans. If you are driven by the desire to bring transparency to the property market, we want you on our team.</p><p><b>Open Roles:</b><br>- Senior AI/ML Engineer (Bangalore)<br>- Real Estate Legal Associate (Remote)<br>- Frontend UX Developer (Remote)</p>';
+  } else if (title === 'Press') {
+    content = '<p>For media inquiries, interview requests, and press assets, please contact our media relations team.</p><p><b>Email:</b> press@buildledger.com<br><b>Phone:</b> +91 800-000-0001</p>';
+  } else if (title === 'Contact') {
+    content = '<p>We are here to help you secure your property transactions. Reach out to our support team 24/7.</p><p><b>General Support:</b> support@buildledger.com<br><b>Verification Issues:</b> verify@buildledger.com<br><b>Phone:</b> +91 800-000-0000</p><p><b>HQ Address:</b><br>BuildLedger Tower, 4th Floor<br>HSR Layout Sector 2, Bengaluru, Karnataka 560102</p>';
+  } else if (title === 'Terms of Service') {
+    content = '<p>The details of our TOS outline the legal basis of using BuildLedger. By creating an account, you agree to our policies regarding acceptable use, verification liability boundaries, and dispute resolution logic.</p><p>All AI-generated verification reports are supplementary to professional legal counsel and should not be used as the sole basis for transactional disputes.</p>';
+  } else if (title === 'Privacy Policy') {
+    content = '<p>Your data privacy is our highest priority. All uploaded sale deeds and sensitive documents are encrypted via AES-256 and stored securely in localized Indian servers.</p><p>We strictly do not sell, rent, or distribute personal property details to third-party ad networks or unverified agents without explicit opt-in consent.</p>';
+  } else if (title === 'RERA Compliance') {
+    content = '<p>BuildLedger acts as a neutral verification layer complying with all Real Estate (Regulation and Development) Act, 2016 guidelines.</p><p>Our dashboards interface directly with state portals (e.g., K-RERA, MahaRERA) to stream strictly public compliance records safely to buyers.</p>';
+  } else if (title === 'Data Security') {
+    content = '<p>Our infrastructure is hosted on ISO 27001 certified servers within India. We utilize multi-factor authentication, regular penetration testing, and role-based access control to ensure that property records cannot be altered or accessed by unauthorized individuals.</p>';
+  }
+  
+  document.getElementById('info-body').innerHTML = content;
+  showPage('info');
+}
+
+// Property Data for Dynamic Profiles
+const propertyData = {
+  "Prestige Skyline 3BHK": {
+    price: "₹1.85 Cr",
+    location: "Koramangala, Bengaluru",
+    type: "3 BHK Apartment",
+    address: "Survey No. 142/3, Koramangala 5th Block, Bengaluru — 560095",
+    sqft: "1,650",
+    verified: true,
+    score: 90
+  },
+  "Sobha City 2BHK Chennai": {
+    price: "₹94 L",
+    location: "Anna Nagar, Chennai",
+    type: "2 BHK Flat",
+    address: "Block 4, Sobha City, Anna Nagar West, Chennai — 600040",
+    sqft: "1,100",
+    verified: true,
+    score: 85
+  },
+  "Embassy Springs Villa": {
+    price: "₹3.2 Cr",
+    location: "Devanahalli, Bengaluru",
+    type: "4 BHK Villa",
+    address: "Plot 42, Embassy Springs, Devanahalli, Bengaluru — 562110",
+    sqft: "2,800",
+    verified: false,
+    score: 65
+  },
+  "Cyber City Office Space": {
+    price: "₹2.75 Cr",
+    location: "Sector 25, Gurugram",
+    type: "Commercial Office",
+    address: "Tower B, Cyber City, Sector 25, Gurugram — 122002",
+    sqft: "2,200",
+    verified: false,
+    score: 72
+  }
+};
+
+function viewProperty(name) {
+  const data = propertyData[name];
+  if (!data) {
+    // If not in our predefined list, we show a generic profile for the new property
+    document.getElementById('profile-name').innerText = name;
+    document.getElementById('profile-loc-meta').innerText = "Newly Added Property";
+    document.getElementById('profile-address').innerText = "Address verification in progress...";
+    document.getElementById('profile-price').innerText = "Price Pending";
+    document.getElementById('profile-verified-badge').style.display = 'none';
+    document.getElementById('profile-score-val').innerText = "--";
+  } else {
+    document.getElementById('profile-name').innerText = name;
+    document.getElementById('profile-loc-meta').innerText = `${data.location} / ${data.type}`;
+    document.getElementById('profile-address').innerText = data.address;
+    document.getElementById('profile-price').innerText = data.price;
+    document.getElementById('profile-verified-badge').style.display = data.verified ? 'inline-block' : 'none';
+    document.getElementById('profile-score-val').innerText = data.score;
+  }
+  showPage('profile');
+}
+
+function showPage(id, pushState = true) {
+  const restrictedPages = ['search', 'profile', 'construct', 'dashboard', 'add-property', 'payment'];
+  if (!loggedInUser && restrictedPages.includes(id)) {
+    id = 'login'; // Redirect to login if trying to navigate to a restricted page without being logged in
+  }
+
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const page = document.getElementById('page-' + id);
   if (page) {
     page.classList.add('active');
     window.scrollTo(0, 0);
   }
+  
+  // Hook into browser history for native Back button support
+  if (pushState) {
+    history.pushState({pageId: id}, "", "#" + id);
+  }
+
+  // Show global back button only on deep-dive inner pages
+  const innerPages = ['profile', 'info', 'add-property'];
+  const backBtn = document.getElementById('global-back-btn');
+  if (backBtn) {
+    backBtn.style.display = innerPages.includes(id) ? 'flex' : 'none';
+  }
+
   // Show/hide footer & nav
   const hideFooter = ['login','signup'];
   document.getElementById('siteFooter').style.display = hideFooter.includes(id) ? 'none' : '';
 }
+
+// Listen for browser Back/Forward navigation
+window.addEventListener('popstate', (event) => {
+  if (event.state && event.state.pageId) {
+    showPage(event.state.pageId, false);
+  } else {
+    // If no state, try to check hash or default to home
+    const hash = window.location.hash.substring(1);
+    showPage(hash ? hash : 'home', false);
+  }
+});
 
 function switchRole(el, role) {
   document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
@@ -1582,12 +2061,153 @@ function switchRole(el, role) {
 }
 
 function selectRole(el) {
-  document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
-  el.classList.add('selected');
+  el.classList.toggle('selected');
+  // Ensure at least one role is checked
+  if (document.querySelectorAll('.role-option.selected').length === 0) {
+    el.classList.add('selected');
+  }
 }
 
-// Charts
+function scrollToAlerts() {
+  const alertsSection = document.getElementById('recent-notifications-section');
+  if (alertsSection) {
+    alertsSection.scrollIntoView({behavior: 'smooth', block: 'center'});
+    alertsSection.style.transition = 'background-color 0.5s ease-out';
+    alertsSection.style.backgroundColor = '#e0e7ff';
+    setTimeout(() => alertsSection.style.backgroundColor = 'white', 1000);
+  }
+}
+
+function handlePricing(plan, price) {
+  pendingPlan = { name: plan, price: price };
+  if (loggedInUser) {
+    document.getElementById('payment-plan-desc').innerText = "Completing purchase for " + plan + " Plan";
+    document.getElementById('payment-total').innerText = price;
+    showPage('payment');
+  } else {
+    alert("Please log in to continue with the " + plan + " plan.");
+    showPage('login');
+  }
+}
+
+function confirmPayment() {
+  alert("Payment Authorized Successfully! Your " + (pendingPlan ? pendingPlan.name : "") + " subscription is now active.");
+  pendingPlan = null;
+  showPage('dashboard');
+}
+
+function submitNewProperty() {
+  const name = document.getElementById('add-prop-name').value;
+  const price = document.getElementById('add-prop-price').value.trim();
+  const loc = document.getElementById('add-prop-loc').value;
+  const type = document.getElementById('add-prop-type').value;
+
+  if (!name.trim()) {
+    alert("Please enter a property name.");
+    return;
+  }
+
+  // Price formatting validation: Must be "Negotiable" or a valid number/currency format
+  const isNegotiable = price.toLowerCase() === 'negotiable';
+  const isNumberFormat = /^₹?\s*[\d,]+(\.\d+)?\s*(cr|l|lakh|crore|k)?$/i.test(price);
+  
+  if (!price || (!isNegotiable && !isNumberFormat)) {
+    alert("Please enter a valid price (e.g., '₹1.85 Cr', '8500000') or explicitly type 'Negotiable'.");
+    return;
+  }
+
+  const propObj = {
+    name: name,
+    price: price,
+    location: loc,
+    type: type,
+    status: 'Pending',
+    verified: false,
+    score: 0,
+    address: "Verification in progress...",
+    sqft: "-"
+  };
+
+  // Add to local propertyData
+  propertyData[name] = {
+    price: price,
+    location: loc,
+    type: type,
+    address: propObj.address,
+    sqft: propObj.sqft,
+    verified: propObj.verified,
+    score: propObj.score
+  };
+
+  // Persist new property
+  const savedProps = JSON.parse(localStorage.getItem('bl_custom_props') || '[]');
+  savedProps.push(propObj);
+  localStorage.setItem('bl_custom_props', JSON.stringify(savedProps));
+
+  renderCustomProperty(propObj);
+
+  // Clear inputs
+  document.getElementById('add-prop-name').value = '';
+  document.getElementById('add-prop-price').value = '';
+  document.getElementById('add-prop-loc').value = '';
+  alert("Property added, but status will remain 'Pending' until the documents and government records are securely verified.");
+}
+
+function renderCustomProperty(prop) {
+  // Inject into Recent list
+  const recentTbody = document.getElementById('recently-added-tbody');
+  if (recentTbody && recentTbody.innerHTML.includes('No properties added yet')) {
+    recentTbody.innerHTML = '';
+  }
+  const recentRow = document.createElement('tr');
+  recentRow.innerHTML = `
+    <td><div style="font-weight:500;">${prop.name}</div><div style="font-size:.7rem;color:var(--gray-500);">${prop.type}</div></td>
+    <td>${prop.location}</td>
+    <td>${prop.price || '-'}</td>
+    <td><span class="status-pill sp-pending">${prop.status}</span></td>
+  `;
+  if (recentTbody) recentTbody.insertBefore(recentRow, recentTbody.firstChild);
+
+  // Inject into Dashboard tables
+  document.querySelectorAll('.admin-table tbody').forEach(tbody => {
+     if(tbody.id !== 'recently-added-tbody') {
+       const newRow = document.createElement('tr');
+       newRow.innerHTML = `
+         <td>${prop.name}</td>
+         <td>${prop.price || '-'}</td>
+         <td><span class="status-pill sp-pending">${prop.status}</span></td>
+         <td><button style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="viewProperty('${prop.name}')">View →</button></td>
+       `;
+       tbody.insertBefore(newRow, tbody.firstChild);
+     }
+  });
+}
+
+// Global Load logic
 window.addEventListener('load', () => {
+  // Restore session
+  const storedUser = localStorage.getItem('bl_user');
+  if (storedUser) {
+    loggedInUser = storedUser;
+    loggedInRoles = JSON.parse(localStorage.getItem('bl_roles') || '["buyer"]');
+    updateUserUI();
+  }
+
+  // Restore custom properties
+  const savedProps = JSON.parse(localStorage.getItem('bl_custom_props') || '[]');
+  savedProps.forEach(p => {
+    propertyData[p.name] = {
+      price: p.price,
+      location: p.location,
+      type: p.type,
+      address: p.address || "Verification in progress...",
+      sqft: p.sqft || "-",
+      verified: p.verified || false,
+      score: p.score || 0
+    };
+    renderCustomProperty(p);
+  });
+
   // Value history chart
   const vc = document.getElementById('valueChart');
   if (vc) {
