@@ -1,2 +1,6 @@
 @echo off
-start chrome "%~dp0buildledger.html"
+echo Starting BuildLedger Backend Server...
+start cmd /k "cd /d ""%~dp0"" && npm start"
+
+echo Opening BuildLedger Platform in Chrome...
+start chrome "%~dp0index.html"

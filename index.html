@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildLedger — Verified Property. Transparent Ownership.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    if (localStorage.getItem('bl_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav id="mainNav">
+    <div class="nav-inner">
+      <a class="nav-logo" onclick="showPage('home')">
+        <div class="nav-logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <polyline points="9,22 9,12 15,12 15,22" fill="none" stroke="white" stroke-width="1.5" />
+          </svg>
+        </div>
+        <span class="nav-logo-text">Build<span>Ledger</span></span>
+      </a>
+      <div class="nav-links">
+        <span id="restricted-nav-links" style="display:none;align-items:center;gap:1.5rem;">
+          <a class="nav-link" onclick="showPage('dashboard')">Dashboard</a>
+          <a class="nav-link" onclick="showPage('search')">Search Properties</a>
+          <a class="nav-link" onclick="showPage('verify')">Verification</a>
+          <a class="nav-link" onclick="showPage('construct')">Construction</a>
+          <a class="nav-link" onclick="showPage('pricing')">Pricing</a>
+        </span>
+        <div style="display:flex; align-items:center; gap: 1.5rem;">
+          <button id="theme-toggle" onclick="toggleTheme()"
+            style="background:none;border:none;cursor:pointer;color:var(--text-main);display:flex;align-items:center;"
+            title="Toggle Dark Mode">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <span id="nav-actions" style="display:flex;align-items:center;gap:1.5rem;">
+            <button class="nav-login" onclick="showPage('login')">Log In</button>
+            <button class="nav-cta" onclick="showPage('signup')">Get Started</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================== -->
+  <!-- PAGE: HOME -->
+  <!-- =========================================== -->
+  <div id="page-home" class="page active">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div>
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Trusted by 12,000+ property buyers across India
+          </div>
+          <h1>Property Ownership <span>Verified. Transparent.</span> Secure.</h1>
+          <p>BuildLedger digitalises land records, verifies ownership chains, and tracks construction in real-time —
+            eliminating fraud and delays in every transaction.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showPage('search')">Search Properties →</button>
+            <button class="btn-ghost" onclick="showPage('profile')">View Demo Profile</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-num">₹2.4T</div>
+              <div class="hero-stat-label">Properties verified</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num">98.6%</div>
+              <div class="hero-stat-label">Fraud detection rate</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num">72hrs</div>
+              <div class="hero-stat-label">Avg. verification time</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card-stack" style="position:relative;">
+          <div class="hero-card">
+            <div class="hero-card-header">
+              <div class="hero-card-avatar">BL</div>
+              <div>
+                <div class="hero-card-title">Property Verification Hub</div>
+                <div class="hero-card-sub">Live status — updated 2 mins ago</div>
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-icon verified">✓</div>
+              <div class="prop-info">
+                <div class="prop-name">Plot 14B, Koramangala, Bengaluru</div>
+                <div class="prop-meta">3 BHK · ₹1.8 Cr · Registered 2021</div>
+              </div>
+              <span class="prop-badge verified">Verified</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-icon pending">⏳</div>
+              <div class="prop-info">
+                <div class="prop-name">Flat 22A, Anna Nagar, Chennai</div>
+                <div class="prop-meta">2 BHK · ₹95 L · Registered 2019</div>
+              </div>
+              <span class="prop-badge pending">Pending</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-icon flagged">⚠</div>
+              <div class="prop-info">
+                <div class="prop-name">Villa 7, Banjara Hills, Hyderabad</div>
+                <div class="prop-meta">4 BHK · ₹3.2 Cr · Disputed</div>
+              </div>
+              <span class="prop-badge flagged">Flagged</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST BAR -->
+    <div class="trust-bar">
+      <div class="trust-bar-inner">
+        <span class="trust-label">Integrated with</span>
+        <div class="trust-logos">
+          <span class="trust-logo">DILRMP</span>
+          <span class="trust-logo">RERA India</span>
+          <span class="trust-logo">NIC Gateway</span>
+          <span class="trust-logo">DigiLocker</span>
+          <span class="trust-logo">MCA21</span>
+          <span class="trust-logo">CERSAI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section>
+      <div class="section-inner">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">From search to verified ownership in 3 steps</h2>
+        <p class="section-sub">Our end-to-end platform handles document authentication, government record linking, and
+          buyer-seller trust — all in one place.</p>
+        <div class="how-grid">
+          <div class="how-card">
+            <span class="how-num">01</span>
+            <div class="how-icon"><svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" stroke="white" stroke-width="2" fill="none" />
+              </svg></div>
+            <h3>Search & Discover</h3>
+            <p>Search verified properties by location, budget, and type. Every listing is screened before it appears on
+              BuildLedger.</p>
+          </div>
+          <div class="how-card">
+            <span class="how-num">02</span>
+            <div class="how-icon"><svg viewBox="0 0 24 24">
+                <path
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  stroke="white" stroke-width="1.5" fill="none" />
+              </svg></div>
+            <h3>Upload Documents</h3>
+            <p>Upload sale deeds, encumbrance certificates, and mutation records. Our AI cross-references government
+              databases instantly.</p>
+          </div>
+          <div class="how-card">
+            <span class="how-num">03</span>
+            <div class="how-icon"><svg viewBox="0 0 24 24">
+                <path
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  stroke="white" stroke-width="1.5" fill="none" />
+              </svg></div>
+            <h3>Get Verified Report</h3>
+            <p>Receive a comprehensive property verification report with ownership history, legal status, and a fraud
+              risk score.</p>
+          </div>
+          <div class="how-card">
+            <span class="how-num">04</span>
+            <div class="how-icon"><svg viewBox="0 0 24 24">
+                <path
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                  stroke="white" stroke-width="1.5" fill="none" />
+              </svg></div>
+            <h3>Track Construction</h3>
+            <p>For under-construction properties, monitor real-time project progress, milestone updates, and regulatory
+              compliance.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES PREVIEW -->
+    <section style="background: var(--bg-sec);">
+      <div class="section-inner">
+        <div class="section-label">Platform Features</div>
+        <h2 class="section-title">Everything you need to buy safely</h2>
+        <div
+          style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; margin-top:2.5rem;">
+          <div onclick="showPage('search')"
+            style="background: var(--bg-card);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;"
+            onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'"
+            onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <div
+              style="width:44px;height:44px;background:var(--blue-100);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--blue-600)">
+                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="var(--blue-600)" stroke-width="2"
+                  fill="none" />
+              </svg>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:.4rem;">Smart Property
+              Search</h3>
+            <p style="font-size:.875rem;color: var(--text-sec);font-weight:300;">Filter by location, price, type, and
+              verification status. Only show verified listings.</p>
+            <div style="margin-top:1rem;font-size:.8rem;color:var(--blue-500);font-weight:500;">Explore search →</div>
+          </div>
+          <div onclick="showPage('profile')"
+            style="background: var(--bg-card);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;"
+            onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'"
+            onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <div
+              style="width:44px;height:44px;background:rgba(16,185,129,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  stroke="#10b981" stroke-width="1.5" fill="none" />
+              </svg>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:.4rem;">Document
+              Verification</h3>
+            <p style="font-size:.875rem;color: var(--text-sec);font-weight:300;">AI-powered authenticity checks against
+              government land records and sub-registrar data.</p>
+            <div style="margin-top:1rem;font-size:.8rem;color:var(--accent-green);font-weight:500;">View property
+              profile →</div>
+          </div>
+          <div onclick="showPage('construct')"
+            style="background: var(--bg-card);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;"
+            onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'"
+            onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <div
+              style="width:44px;height:44px;background:rgba(245,158,11,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M3 12h18M3 6h18M3 18h18" stroke="#f59e0b" stroke-width="2" fill="none"
+                  stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:.4rem;">Construction
+              Tracking</h3>
+            <p style="font-size:.875rem;color: var(--text-sec);font-weight:300;">Real-time milestone tracking, builder
+              accountability, and RERA compliance monitoring.</p>
+            <div style="margin-top:1rem;font-size:.8rem;color:var(--accent-amber);font-weight:500;">Track projects →
+            </div>
+          </div>
+          <div onclick="showPage('dashboard')"
+            style="background: var(--bg-card);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;cursor:pointer;transition:all .2s;"
+            onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'"
+            onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <div
+              style="width:44px;height:44px;background:rgba(99,102,241,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none" />
+                <rect x="14" y="3" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none" />
+                <rect x="3" y="14" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none" />
+                <rect x="14" y="14" width="7" height="7" rx="1" stroke="#6366f1" stroke-width="1.5" fill="none" />
+              </svg>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:.4rem;">User Dashboard</h3>
+            <p style="font-size:.875rem;color: var(--text-sec);font-weight:300;">Unified dashboard for buyers, builders,
+              and agents with role-specific views and alerts.</p>
+            <div style="margin-top:1rem;font-size:.8rem;color:#6366f1;font-weight:500;">Open dashboard →</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials-section">
+      <div class="section-inner">
+        <div class="section-label">Testimonials</div>
+        <h2 class="section-title">Trusted by buyers, builders & agents</h2>
+        <div class="testi-grid">
+          <div class="testi-card">
+            <div class="stars">★★★★★</div>
+            <div class="testi-quote">"</div>
+            <p class="testi-text">BuildLedger saved us from a fraudulent sale deed. The AI caught a discrepancy in the
+              EC that we would have missed entirely. We transacted with full confidence after the verified report.</p>
+            <div class="testi-author">
+              <div class="testi-avatar">RK</div>
+              <div>
+                <div class="testi-name">Rajesh Kumar</div>
+                <div class="testi-role">Home Buyer, Bengaluru</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="stars">★★★★★</div>
+            <div class="testi-quote">"</div>
+            <p class="testi-text">As a builder, the construction tracking dashboard has completely changed how we
+              communicate with buyers. They get real-time updates and we've seen 40% fewer support calls since
+              onboarding.</p>
+            <div class="testi-author">
+              <div class="testi-avatar">PM</div>
+              <div>
+                <div class="testi-name">Priya Mehta</div>
+                <div class="testi-role">Director, Skyline Developers</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="stars">★★★★☆</div>
+            <div class="testi-quote">"</div>
+            <p class="testi-text">The government record integration is the killer feature. When I show clients that
+              we're pulling data directly from DILRMP, it builds instant trust. My closing rate improved significantly.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar">AS</div>
+              <div>
+                <div class="testi-name">Arjun Sharma</div>
+                <div class="testi-role">Senior Agent, PropNest Realty</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trust-indicators">
+          <div class="trust-ind">
+            <div class="trust-ind-num">48,000+</div>
+            <div class="trust-ind-label">Properties Verified</div>
+          </div>
+          <div class="trust-ind">
+            <div class="trust-ind-num">₹2.4T</div>
+            <div class="trust-ind-label">Value Secured</div>
+          </div>
+          <div class="trust-ind">
+            <div class="trust-ind-num">12,000+</div>
+            <div class="trust-ind-label">Active Users</div>
+          </div>
+          <div class="trust-ind">
+            <div class="trust-ind-num">99.2%</div>
+            <div class="trust-ind-label">User Satisfaction</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA BAND -->
+    <section style="background:var(--blue-600);padding:4rem clamp(1rem,4vw,3rem);">
+      <div class="section-inner" style="text-align:center;">
+        <h2 style="font-size:clamp(1.75rem,3vw,2.5rem);color:white;margin-bottom:1rem;">Start verifying properties today
+        </h2>
+        <p style="color:rgba(255,255,255,.7);margin-bottom:2rem;font-size:1rem;font-weight:300;">Join thousands of
+          buyers, builders, and agents who trust BuildLedger for safe real estate transactions.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="showPage('signup')">Create Free Account</button>
+          <button class="btn-ghost" onclick="showPage('pricing')">View Pricing</button>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-home -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: SEARCH -->
+  <!-- =========================================== -->
+  <div id="page-search" class="page">
+    <div style="padding-top:64px;">
+      <section class="search-section">
+        <div class="section-inner">
+          <div class="section-label" style="color:var(--blue-300);">Property Search</div>
+          <h2 class="section-title">Find Verified Properties</h2>
+          <p class="section-sub">Every listing on BuildLedger has been screened for legal clarity and ownership
+            authenticity.</p>
+
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2"
+                  fill="none" />
+              </svg>
+              <input id="search-input" class="search-input" placeholder="Search by location, area, project name...">
+            </div>
+            <div class="search-filter">
+              <select id="search-price" onchange="performSearch()">
+                <option>Any Price</option>
+                <option>Under ₹50L</option>
+                <option>₹50L–1Cr</option>
+                <option>₹1Cr–2Cr</option>
+                <option>₹2Cr+</option>
+              </select>
+            </div>
+            <div class="search-filter">
+              <select id="search-type" onchange="performSearch()">
+                <option>Any Type</option>
+                <option>Apartment</option>
+                <option>Villa</option>
+                <option>Plot</option>
+                <option>Commercial</option>
+              </select>
+            </div>
+            <div class="search-filter">
+              <select id="search-bhk" onchange="performSearch()">
+                <option>Any BHK</option>
+                <option>1 BHK</option>
+                <option>2 BHK</option>
+                <option>3 BHK</option>
+                <option>4+ BHK</option>
+              </select>
+            </div>
+            <button class="search-btn" onclick="performSearch()">Search</button>
+          </div>
+
+          <div class="filter-chips">
+            <span class="chip active" onclick="toggleChip(this)">All Listings</span>
+            <span class="chip" onclick="toggleChip(this)">✓ Verified Only</span>
+            <span class="chip" onclick="toggleChip(this)">Under Construction</span>
+            <span class="chip" onclick="toggleChip(this)">Ready to Move</span>
+            <span class="chip" onclick="toggleChip(this)">RERA Registered</span>
+            <span class="chip" onclick="toggleChip(this)">Gov. Linked</span>
+          </div>
+
+
+          <div class="prop-grid">
+            <!-- Property cards -->
+            <div class="prop-card" onclick="viewProperty('Prestige Skyline 3BHK')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/apartments.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹1.85 Cr</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">3 BHK Apartment — Prestige Skyline</div>
+                <div class="prop-card-loc">📍 Koramangala, Bengaluru</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">1,650 sqft</span>
+                  <span class="prop-tag">RERA: KRERA/PRJ/2022/0341</span>
+                  <span class="prop-tag">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Sobha City 2BHK Chennai')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/builder_floors.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹94 L</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">2 BHK Flat — Sobha City</div>
+                <div class="prop-card-loc">📍 Anna Nagar, Chennai</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">1,100 sqft</span>
+                  <span class="prop-tag">RERA Registered</span>
+                  <span class="prop-tag">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Embassy Springs Villa')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/villas.png') center/cover;">
+                <div
+                  style="position:absolute;top:.75rem;right:.75rem;background:rgba(245,158,11,.9);color:white;font-size:.7rem;font-weight:600;padding:.25rem .6rem;border-radius:999px;z-index:1;">
+                  Under Const.</div>
+                <div class="prop-card-price">₹3.2 Cr</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">4 BHK Villa — Embassy Springs</div>
+                <div class="prop-card-loc">📍 Devanahalli, Bengaluru</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">2,800 sqft</span>
+                  <span class="prop-tag">68% Complete</span>
+                  <span class="prop-tag">Dec 2025</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Hyderabad North Plot')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/open_plots.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹45 L</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">Plot 200 sqyd — Hyderabad North</div>
+                <div class="prop-card-loc">📍 Kompally, Hyderabad</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">200 sqyd</span>
+                  <span class="prop-tag">Clear Title</span>
+                  <span class="prop-tag">HMDA Approved</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('DLF New Town Heights 3BHK')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/independent_houses.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹1.2 Cr</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">3 BHK — DLF New Town Heights</div>
+                <div class="prop-card-loc">📍 New Town, Kolkata</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">1,450 sqft</span>
+                  <span class="prop-tag">WBRERA</span>
+                  <span class="prop-tag">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Cyber City Office Space')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/commercial.png') center/cover;">
+                <div class="prop-verified-badge" style="background:rgba(239,68,68,.9);">🚨 Flagged</div>
+                <div class="prop-card-price">₹2.75 Cr</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">Commercial Office — Cyber City</div>
+                <div class="prop-card-loc">📍 Sector 25, Gurugram</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">2,200 sqft</span>
+                  <span class="prop-tag">Verification Pending</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Lodha Bella Vita 3BHK')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/apartments.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹2.1 Cr</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">3 BHK Flat — Lodha Bella Vita</div>
+                <div class="prop-card-loc">📍 Pune, Maharashtra</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">1,350 sqft</span>
+                  <span class="prop-tag">MahaRERA: P52100028242</span>
+                  <span class="prop-tag">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="prop-card" onclick="viewProperty('Godrej Park 2BHK')">
+              <div class="prop-card-img"
+                style="background:linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('images/apartments.png') center/cover;">
+                <div class="prop-verified-badge">✓ Verified</div>
+                <div class="prop-card-price">₹85 L</div>
+              </div>
+              <div class="prop-card-body">
+                <div class="prop-card-title">2 BHK Apartment — Godrej Park</div>
+                <div class="prop-card-loc">📍 Noida Sector 150, UP</div>
+                <div class="prop-card-tags">
+                  <span class="prop-tag">1,150 sqft</span>
+                  <span class="prop-tag">UPRERA Registered</span>
+                  <span class="prop-tag">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      <!-- MAP SECTION -->
+      <section class="map-section">
+        <div class="section-inner">
+          <div class="section-label">Map View</div>
+          <h2 class="section-title">Properties by Location</h2>
+          <div style="position: relative;">
+            <div class="map-container" id="property-map" style="z-index: 1;"></div>
+            <div class="map-legend" style="z-index: 1000; pointer-events: none;">
+              <div class="map-legend-item">
+                <div class="map-dot" style="background:var(--blue-600);"></div>Verified
+              </div>
+              <div class="map-legend-item">
+                <div class="map-dot" style="background:var(--accent-amber);"></div>Under Construction
+              </div>
+              <div class="map-legend-item">
+                <div class="map-dot" style="background:var(--accent-red);"></div>Flagged
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div><!-- /page-search -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: PROPERTY PROFILE -->
+  <!-- =========================================== -->
+  <div id="page-profile" class="page">
+    <div style="padding-top:64px;">
+      <section class="profile-section">
+        <div class="section-inner">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <button onclick="history.back()"
+              style="background:none;border: 1px solid var(--border-light);color: var(--text-sec);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">←
+              Back</button>
+            <span id="profile-loc-meta" style="font-size:.85rem;color: var(--text-sec);">Koramangala, Bengaluru / 3 BHK
+              Apartment</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;">
+            <div>
+              <h1 id="profile-name"
+                style="font-size:1.75rem;font-weight:700;color: var(--text-main);margin-bottom:.35rem;">Prestige Skyline
+                — Block A, Flat 304</h1>
+              <p id="profile-address" style="color: var(--text-sec);font-size:.9rem;">Survey No. 142/3, Koramangala 5th
+                Block, Bengaluru — 560095</p>
+            </div>
+            <div style="margin-left:auto;text-align:right;">
+              <div id="profile-price"
+                style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color: var(--text-main);">₹1.85 Cr
+              </div>
+              <div style="font-size:.8rem;color: var(--text-sec);">₹11,212 / sqft</div>
+              <div id="profile-verified-badge"
+                style="margin-top:.5rem;background:rgba(16,185,129,.1);color:var(--accent-green);padding:.35rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;display:inline-block;">
+                ✓ VERIFIED PROPERTY</div>
+            </div>
+          </div>
+
+          <div class="prop-profile-grid">
+            <div class="prop-profile-main">
+
+              <!-- Ownership History -->
+              <div class="prop-profile-card">
+                <h3><svg viewBox="0 0 24 24">
+                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="var(--blue-500)" stroke-width="1.5"
+                      fill="none" />
+                  </svg> Ownership History</h3>
+                <div class="timeline" id="prof-timeline">
+                </div>
+              </div>
+
+              <!-- Documents -->
+              <div class="prop-profile-card">
+                <h3><svg viewBox="0 0 24 24">
+                    <path
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                  </svg> Legal Documents</h3>
+                <div class="doc-row">
+                  <div class="doc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                      <path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)"
+                        stroke-width="1.5" fill="none" />
+                    </svg></div>
+                  <div>
+                    <div class="doc-name">Sale Deed (2023)</div>
+                    <div class="doc-meta">Uploaded 12 Jan 2024 · PDF 2.4 MB</div>
+                  </div>
+                  <div class="doc-status authentic">✓ Authentic</div>
+                </div>
+                <div class="doc-row">
+                  <div class="doc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                      <path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)"
+                        stroke-width="1.5" fill="none" />
+                    </svg></div>
+                  <div>
+                    <div class="doc-name">Encumbrance Certificate (EC)</div>
+                    <div class="doc-meta">Fetched from KAVERI Online · 15 Jan 2024</div>
+                  </div>
+                  <div class="doc-status authentic">✓ Authentic</div>
+                </div>
+                <div class="doc-row">
+                  <div class="doc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                      <path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)"
+                        stroke-width="1.5" fill="none" />
+                    </svg></div>
+                  <div>
+                    <div class="doc-name">Khata Certificate</div>
+                    <div class="doc-meta">BBMP Khata No. 142/3/A · 2022</div>
+                  </div>
+                  <div class="doc-status authentic">✓ Authentic</div>
+                </div>
+                <div class="doc-row">
+                  <div class="doc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                      <path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)"
+                        stroke-width="1.5" fill="none" />
+                    </svg></div>
+                  <div>
+                    <div class="doc-name">Occupancy Certificate</div>
+                    <div class="doc-meta">BBMP issued 2018 · Uploading in progress</div>
+                  </div>
+                  <div class="doc-status pending">⏳ Pending</div>
+                </div>
+                <div class="doc-row">
+                  <div class="doc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 12h6m-6 4h6" stroke="var(--blue-500)" stroke-width="1.5" fill="none" />
+                      <path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L12 2z" stroke="var(--blue-500)"
+                        stroke-width="1.5" fill="none" />
+                    </svg></div>
+                  <div>
+                    <div class="doc-name">RERA Registration Certificate</div>
+                    <div class="doc-meta">KRERA/PRJ/2022/0341 · Valid till 2026</div>
+                  </div>
+                  <div class="doc-status authentic">✓ Authentic</div>
+                </div>
+              </div>
+
+              <!-- Chart -->
+              <div class="prop-profile-card">
+                <h3>Property Value History</h3>
+                <div style="position:relative;width:100%;height:220px;">
+                  <canvas id="valueChart"></canvas>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- SIDEBAR -->
+            <div class="prop-sidebar">
+              <div class="sidebar-card">
+                <div class="verify-score">
+                  <div class="score-ring">
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="42" fill="none" stroke="#f0f7fe" stroke-width="10" />
+                      <circle cx="50" cy="50" r="42" fill="none" stroke="#1d6fd4" stroke-width="10"
+                        stroke-dasharray="237" stroke-dashoffset="24" stroke-linecap="round" />
+                    </svg>
+                    <div id="profile-score-val" class="score-val">90</div>
+                  </div>
+                  <div class="verify-label">Trust Score</div>
+                  <div class="verify-sub">High Confidence · 5 of 6 checks passed</div>
+                </div>
+                <div class="verify-checks">
+                  <div class="check-row">
+                    <div class="check-icon ok"></div>Title clarity confirmed
+                  </div>
+                  <div class="check-row">
+                    <div class="check-icon ok"></div>No encumbrances found
+                  </div>
+                  <div class="check-row">
+                    <div class="check-icon ok"></div>RERA registered & active
+                  </div>
+                  <div class="check-row">
+                    <div class="check-icon ok"></div>Ownership chain verified
+                  </div>
+                  <div class="check-row">
+                    <div class="check-icon ok"></div>Tax dues cleared
+                  </div>
+                  <div class="check-row">
+                    <div class="check-icon warn"></div>OC pending upload
+                  </div>
+                </div>
+              </div>
+
+              <div class="sidebar-card">
+                <h3
+                  style="font-size:.9rem;font-weight:600;color: var(--text-main);margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--gray-100);">
+                  Property Details</h3>
+                <div class="info-row"><span class="info-label">Type</span><span class="info-val" id="prof-type">Apartment</span></div>
+                <div class="info-row"><span class="info-label">Super Area</span><span class="info-val" id="prof-sqft">1,650 sqft</span>
+                </div>
+                <div class="info-row"><span class="info-label">Carpet Area</span><span class="info-val" id="prof-carpet">1,310 sqft</span></div>
+                <div class="info-row"><span class="info-label">Floor</span><span class="info-val" id="prof-floor">3rd / 12</span></div>
+                <div class="info-row"><span class="info-label">Facing</span><span class="info-val" id="prof-facing">East</span></div>
+                <div class="info-row"><span class="info-label">Age</span><span class="info-val" id="prof-age">5–7 years</span></div>
+                <div class="info-row"><span class="info-label">Legal Status</span><span class="info-val" id="prof-legal"
+                    style="color:var(--accent-green);font-weight:600;">Clear</span></div>
+              </div>
+
+              <div class="sidebar-card">
+                <button id="btn-get-report"
+                  style="width:100%;background:var(--blue-600);color:white;padding:.85rem;border:none;border-radius:var(--radius-md);font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:.75rem;"
+                  onclick="requestFullReport()">Request Full Report</button>
+                <button
+                  style="width:100%;background: var(--bg-card);color:var(--blue-600);padding:.85rem;border:1.5px solid var(--blue-300);border-radius:var(--radius-md);font-size:.9rem;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;"
+                  onclick="alert('Inquiry sent to RERA-certified agent. They will contact you shortly regarding the Koramangala site visit.')">Contact
+                  Agent</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+  </div><!-- /page-profile -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: VERIFICATION PORTAL -->
+  <!-- =========================================== -->
+  <style>
+    .switch input:checked+.slider {
+      background-color: #10b981;
+    }
+
+    .switch input:focus+.slider {
+      box-shadow: 0 0 1px #10b981;
+    }
+
+    .switch input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+  </style>
+  <div id="page-verify" class="page">
+    <div style="padding-top:64px;">
+      <section class="verify-section">
+        <div class="section-inner">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+              <div class="section-label">Document Portal</div>
+              <h2 class="section-title">Verification Workflow</h2>
+            </div>
+            <div
+              style="display:flex; align-items:center; gap: 0.5rem; background: var(--bg-card); padding: 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Admin Mode</span>
+              <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                <input type="checkbox" id="admin-mode-toggle" onchange="adminToggleMode()"
+                  style="opacity: 0; width: 0; height: 0;">
+                <span class="slider round"
+                  style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px;"></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="verify-user-view">
+            <p class="section-sub">Upload property documents for verification. Our team will review the submitted files
+              against government records.</p>
+            <div id="verify-properties-list" style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <!-- Populated by initVerificationPage() -->
+            </div>
+          </div>
+
+          <div id="verify-admin-view" style="display:none;">
+            <p class="section-sub">Administrative view for document approval.</p>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Location</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="verify-admin-tbody">
+                <!-- Populated by initVerificationPage() -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </div><!-- /page-verify -->
+
+  <!-- =========================================== -->
+  <!-- PAGE: CONSTRUCTION TRACKING -->
+  <!-- =========================================== -->
+  <div id="page-construct" class="page">
+    <div style="padding-top:64px;">
+      <section class="construct-section">
+        <div class="section-inner">
+          <div class="section-label">Construction Tracking</div>
+          <h2 class="section-title">Real-Time Project Progress</h2>
+          <p class="section-sub">Monitor every stage of your under-construction property — from foundation to handover —
+            with builder accountability baked in.</p>
+
+          <div class="construct-grid">
+            <div>
+              <div class="project-card" style="margin-bottom:1.25rem;">
+                <div class="project-header">
+                  <div>
+                    <div class="project-name">Embassy Springs — Villa 7B</div>
+                    <div class="project-loc">📍 Devanahalli, Bengaluru · Builder: Embassy Group</div>
+                  </div>
+                  <span class="project-status ps-active">Active</span>
+                </div>
+                <div class="progress-section">
+                  <div class="progress-label"><span>Overall Progress</span><span
+                      style="font-weight:600;color:var(--blue-600);">68%</span></div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:68%;"></div>
+                  </div>
+                </div>
+                <div class="milestone-list">
+                  <div class="ms-item">
+                    <div class="ms-dot ms-done"></div><span class="ms-text">Foundation & Plinth</span><span
+                      class="ms-date">Mar 2024</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-done"></div><span class="ms-text">Superstructure Complete</span><span
+                      class="ms-date">Jul 2024</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-done"></div><span class="ms-text">Brickwork & Plastering</span><span
+                      class="ms-date">Oct 2024</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-current"></div><span class="ms-text"
+                      style="color:var(--blue-600);font-weight:500;">Flooring & Finishing</span><span class="ms-date">In
+                      Progress</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Electrical
+                      & Plumbing</span><span class="ms-date">Feb 2025</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Completion
+                      & Handover</span><span class="ms-date">May 2025</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="project-card">
+                <div class="project-header">
+                  <div>
+                    <div class="project-name">Prestige Falcon City — Block C</div>
+                    <div class="project-loc">📍 Kanakapura Road, Bengaluru · Builder: Prestige</div>
+                  </div>
+                  <span class="project-status ps-review">Under Review</span>
+                </div>
+                <div class="progress-section">
+                  <div class="progress-label"><span>Overall Progress</span><span
+                      style="font-weight:600;color: var(--text-sec);">34%</span></div>
+                  <div class="progress-bar">
+                    <div class="progress-fill"
+                      style="width:34%;background:linear-gradient(90deg,var(--accent-amber),#fbbf24);"></div>
+                  </div>
+                </div>
+                <div class="milestone-list">
+                  <div class="ms-item">
+                    <div class="ms-dot ms-done"></div><span class="ms-text">Foundation & Plinth</span><span
+                      class="ms-date">Jan 2024</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-current"></div><span class="ms-text"
+                      style="color:var(--accent-amber);font-weight:500;">Superstructure (Floor 4/12)</span><span
+                      class="ms-date">In Progress</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Brickwork &
+                      Plastering</span><span class="ms-date">Jun 2025</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-future"></div><span class="ms-text" style="color:var(--gray-400);">Finishing
+                      Works</span><span class="ms-date">Oct 2025</span>
+                  </div>
+                  <div class="ms-item">
+                    <div class="ms-dot ms-future"></div><span class="ms-text"
+                      style="color:var(--gray-400);">Handover</span><span class="ms-date">Mar 2026</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div
+                style="background:var(--gray-50);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;margin-bottom:1.25rem;">
+                <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:1.25rem;">Monthly
+                  Construction Activity</h3>
+                <div style="position:relative;width:100%;height:220px;">
+                  <canvas id="constructChart"></canvas>
+                </div>
+              </div>
+              <div
+                style="background:var(--gray-50);border: 1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.75rem;">
+                <h3 style="font-size:1rem;font-weight:600;color: var(--text-main);margin-bottom:1rem;">Recent Updates
+                </h3>
+                <div style="display:flex;flex-direction:column;gap:.75rem;">
+                  <div
+                    style="background: var(--bg-card);border-radius:var(--radius-md);padding:1rem;border: 1px solid var(--border-light);">
+                    <div
+                      style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                      <span style="font-size:.875rem;font-weight:500;color: var(--text-main);">Flooring work
+                        started</span>
+                      <span style="font-size:.75rem;color:var(--gray-400);">2 days ago</span>
+                    </div>
+                    <p style="font-size:.8rem;color: var(--text-sec);font-weight:300;">Italian marble flooring
+                      installation begun on ground floor. 3 photos uploaded by site engineer.</p>
+                  </div>
+                  <div
+                    style="background: var(--bg-card);border-radius:var(--radius-md);padding:1rem;border: 1px solid var(--border-light);">
+                    <div
+                      style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                      <span style="font-size:.875rem;font-weight:500;color: var(--text-main);">RERA compliance
+                        audit</span>
+                      <span style="font-size:.75rem;color:var(--gray-400);">5 days ago</span>
+                    </div>
+                    <p style="font-size:.8rem;color: var(--text-sec);font-weight:300;">Quarterly RERA progress report
+                      filed. Project on-track as per registered timelines. No deviations noted.</p>
+                  </div>
+                  <div
+                    style="background: var(--bg-card);border-radius:var(--radius-md);padding:1rem;border: 1px solid var(--border-light);">
+                    <div
+                      style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem;">
+                      <span style="font-size:.875rem;font-weight:500;color:var(--accent-amber);">Material delivery
+                        delay</span>
+                      <span style="font-size:.75rem;color:var(--gray-400);">8 days ago</span>
+                    </div>
+                    <p style="font-size:.8rem;color: var(--text-sec);font-weight:300;">Electrical fittings delayed by 2
+                      weeks due to supply chain issues. Revised milestone: March 2025.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contractor Directory for Plot Owners -->
+          <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-light);">
+            <div class="section-label" style="color:var(--accent-amber);">For Plot Owners</div>
+            <h2 class="section-title">Verified Contractors Directory</h2>
+            <p class="section-sub">Planning to build on your purchased plot? Connect directly with top-rated
+              construction and architectural firms vetted by BuildLedger.</p>
+
+            <div
+              style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:1.5rem; margin-top:2rem;">
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Apex Builders & Co.</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Bengaluru · 4.8 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">
+                  Specializes in luxury residential villas and independent plot developments. 15+ years experience.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Apex Builders & Co. Their team will call you within 24 hours.')">Contact
+                  Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Sterling Constructions</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Chennai · 4.6 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">End-to-end
+                  plot design and construction. Known for sustainable and eco-friendly home designs.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Sterling Constructions.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Skyline Infra Projects</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Hyderabad · 4.9 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">
+                  Vastu-compliant architectural planning and turnkey construction services for open plots.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Skyline Infra Projects.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Prime Edge Developers</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Mumbai · 4.7 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">Focused on
+                  premium independent houses and bungalow constructions. ISO 9001 certified.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Prime Edge Developers.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Nexus Structural Builders</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Pune · 4.5 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">
+                  Cost-effective structural engineering and rapid plot development. Specialized in modern duplexes.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Nexus Structural Builders.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Genesis Real Estate</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Gurugram · 4.8 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">Expertise
+                  in plotting layouts, boundary walls, and smart-home integrated constructions.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Genesis Real Estate.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">BuildTech Solutions</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Noida · 4.6 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">Offering
+                  transparent pricing models and material tracking dashboards for piece of mind.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to BuildTech Solutions.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Zenith Urban Developers</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Kolkata · 4.7 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">Known for
+                  heritage-inspired architecture combined with modern load-bearing building techniques.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Zenith Urban Developers.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Pinnacle Design & Build</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Ahmedabad · 4.8 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">One-stop
+                  shop for permits, land surveying, architectural drafting, and final construction.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Pinnacle Design & Build.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Keystone Infra</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Kochi · 4.5 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">
+                  Climate-resilient constructions tailored for coastal and heavy rainfall areas.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Keystone Infra.')">Contact Contractor</button>
+              </div>
+
+              <div
+                style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;"
+                onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.08)'"
+                onmouseout="this.style.boxShadow='none'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">Orion Construction Co.</h3>
+                    <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:0.5rem;">📍 Jaipur · 4.9 ★</div>
+                  </div>
+                  <span class="status-pill sp-verified">Verified</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-sec); margin-bottom: 1.25rem; font-weight:300;">
+                  Specializes in stone-crafting, traditional facades, and durable multi-story plot designs.</p>
+                <button
+                  style="width:100%;background:none;color:var(--blue-600);border:1px solid var(--blue-300);padding:0.6rem;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;cursor:pointer;"
+                  onclick="alert('Contact request sent to Orion Construction Co.')">Contact Contractor</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div><!-- /page-construct -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: DASHBOARD -->
+  <!-- =========================================== -->
+  <div id="page-dashboard" class="page">
+    <div style="padding-top:64px;">
+      <section class="dash-section">
+        <div class="section-inner">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <div class="section-label">Dashboard</div>
+              <h2 class="section-title" style="margin-bottom:0;" id="dash-welcome">Welcome, Vikram</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div style="position:relative; cursor:pointer;" onclick="scrollToAlerts()">
+                <button
+                  style="background: var(--bg-card);border: 1px solid var(--border-light);padding:.5rem .75rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text-main);pointer-events:none;">🔔
+                  Alerts</button>
+                <span
+                  style="position:absolute;top:-4px;right:-4px;background:var(--accent-red);color:white;font-size:.65rem;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">3</span>
+              </div>
+              <button onclick="showPage('add-property')"
+                style="background:var(--blue-600);color:white;padding:.5rem 1.25rem;border-radius:var(--radius-md);font-size:.85rem;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">+
+                Add Property</button>
+            </div>
+          </div>
+
+          <div class="role-tabs">
+            <button id="tab-buyer" class="role-tab active" onclick="switchRole(this,'buyer')">Buyer</button>
+            <button id="tab-builder" class="role-tab" onclick="switchRole(this,'builder')">Builder</button>
+            <button id="tab-agent" class="role-tab" onclick="switchRole(this,'agent')">Agent</button>
+          </div>
+
+          <div id="dash-buyer">
+            <div class="dash-grid">
+              <div class="dash-stat">
+                <div class="dash-stat-label">Saved Properties</div>
+                <div class="dash-stat-val">7</div>
+                <div class="dash-stat-change">+2 this week</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Verifications Done</div>
+                <div class="dash-stat-val">4</div>
+                <div class="dash-stat-change">+1 this week</div>
+              </div>
+              <div class="dash-stat" onclick="scrollToAlerts()" style="cursor:pointer;">
+                <div class="dash-stat-label">Active Alerts</div>
+                <div class="dash-stat-val">3</div>
+                <div class="dash-stat-change down">2 critical</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Documents Uploaded</div>
+                <div class="dash-stat-val">12</div>
+                <div class="dash-stat-change">All reviewed</div>
+              </div>
+            </div>
+            <div class="dash-main-grid">
+              <div class="dash-card">
+                <div class="dash-card-title">My Property Watchlist</div>
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Prestige Skyline 3BHK</td>
+                      <td>₹1.85 Cr</td>
+                      <td><span class="status-pill sp-verified">Verified</span></td>
+                      <td><button onclick="viewProperty('Prestige Skyline 3BHK')"
+                          style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View
+                          →</button></td>
+                    </tr>
+                    <tr>
+                      <td>Sobha City 2BHK Chennai</td>
+                      <td>₹94 L</td>
+                      <td><span class="status-pill sp-verified">Verified</span></td>
+                      <td><button onclick="viewProperty('Sobha City 2BHK Chennai')"
+                          style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View
+                          →</button></td>
+                    </tr>
+                    <tr>
+                      <td>Embassy Springs Villa</td>
+                      <td>₹3.2 Cr</td>
+                      <td><span class="status-pill sp-pending">Under Const.</span></td>
+                      <td><button onclick="showPage('construct')"
+                          style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">Track
+                          →</button></td>
+                    </tr>
+                    <tr>
+                      <td>Cyber City Office Space</td>
+                      <td>₹2.75 Cr</td>
+                      <td><span class="status-pill sp-pending">Verifying</span></td>
+                      <td><button onclick="viewProperty('Cyber City Office Space')"
+                          style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">View
+                          →</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="dash-card" id="recent-notifications-section">
+                <div class="dash-card-title">Recent Notifications</div>
+                <div class="notif-row">
+                  <div class="notif-dot success"></div>
+                  <div>
+                    <div class="notif-text">Prestige Skyline EC verified successfully</div>
+                    <div class="notif-time">2 hours ago</div>
+                  </div>
+                </div>
+                <div class="notif-row">
+                  <div class="notif-dot warn"></div>
+                  <div>
+                    <div class="notif-text">Embassy Springs — construction delay of 2 weeks</div>
+                    <div class="notif-time">1 day ago</div>
+                  </div>
+                </div>
+                <div class="notif-row">
+                  <div class="notif-dot info"></div>
+                  <div>
+                    <div class="notif-text">New document uploaded for Cyber City listing</div>
+                    <div class="notif-time">2 days ago</div>
+                  </div>
+                </div>
+                <div class="notif-row">
+                  <div class="notif-dot info"></div>
+                  <div>
+                    <div class="notif-text">Price drop alert: Sobha City dropped ₹2 L</div>
+                    <div class="notif-time">3 days ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="dash-builder" style="display:none;">
+            <div class="dash-grid">
+              <div class="dash-stat">
+                <div class="dash-stat-label">Active Projects</div>
+                <div class="dash-stat-val">5</div>
+                <div class="dash-stat-change">2 on-track</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Units Listed</div>
+                <div class="dash-stat-val">248</div>
+                <div class="dash-stat-change">+12 this month</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Sold / Booked</div>
+                <div class="dash-stat-val">187</div>
+                <div class="dash-stat-change">75% booking rate</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">RERA Compliance</div>
+                <div class="dash-stat-val">100%</div>
+                <div class="dash-stat-change">All filings current</div>
+              </div>
+            </div>
+            <div class="dash-main-grid">
+              <div class="dash-card">
+                <div class="dash-card-title">Project Overview</div>
+                <div style="position:relative;height:220px;"><canvas id="builderChart"></canvas></div>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-title">Pending Actions</div>
+                <div class="notif-row">
+                  <div class="notif-dot warn"></div>
+                  <div>
+                    <div class="notif-text">Upload OC for Skyline Block A</div>
+                    <div class="notif-time">Due today</div>
+                  </div>
+                </div>
+                <div class="notif-row">
+                  <div class="notif-dot info"></div>
+                  <div>
+                    <div class="notif-text">RERA Q4 update for Falcon City</div>
+                    <div class="notif-time">Due in 3 days</div>
+                  </div>
+                </div>
+                <div class="notif-row">
+                  <div class="notif-dot info"></div>
+                  <div>
+                    <div class="notif-text">Respond to buyer query on Springs</div>
+                    <div class="notif-time">2 days ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="dash-agent" style="display:none;">
+            <div class="dash-grid">
+              <div class="dash-stat">
+                <div class="dash-stat-label">Active Clients</div>
+                <div class="dash-stat-val">23</div>
+                <div class="dash-stat-change">+3 this week</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Deals in Pipeline</div>
+                <div class="dash-stat-val">8</div>
+                <div class="dash-stat-change">₹12.4 Cr total</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Closings (YTD)</div>
+                <div class="dash-stat-val">31</div>
+                <div class="dash-stat-change">+8 vs last year</div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-label">Verification Reports</div>
+                <div class="dash-stat-val">45</div>
+                <div class="dash-stat-change">38 shared</div>
+              </div>
+            </div>
+            <div class="dash-card" style="margin-top:0;">
+              <div class="dash-card-title">Client Activity</div>
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Interested In</th>
+                    <th>Last Activity</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Anita Desai</td>
+                    <td>3 BHK Bengaluru</td>
+                    <td>Yesterday</td>
+                    <td><span class="status-pill sp-verified">Hot Lead</span></td>
+                  </tr>
+                  <tr>
+                    <td>Rohan Pillai</td>
+                    <td>Plot Hyderabad</td>
+                    <td>2 days ago</td>
+                    <td><span class="status-pill sp-pending">Negotiating</span></td>
+                  </tr>
+                  <tr>
+                    <td>Meena Iyer</td>
+                    <td>2 BHK Chennai</td>
+                    <td>1 week ago</td>
+                    <td><span class="status-pill sp-flagged">On Hold</span></td>
+                  </tr>
+                  <tr>
+                    <td>Sanjay Gupta</td>
+                    <td>Office Gurugram</td>
+                    <td>3 days ago</td>
+                    <td><span class="status-pill sp-pending">Verifying</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </div><!-- /page-dashboard -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: AI FRAUD DETECTION + GOV INTEGRATION -->
+  <!-- =========================================== -->
+  <div id="page-pricing" class="page">
+    <div style="padding-top:64px;">
+
+      <!-- AI FRAUD -->
+      <section class="ai-section">
+        <div class="section-inner">
+          <div class="section-label" style="color:var(--blue-300);">AI-Powered Protection</div>
+          <h2 class="section-title">Fraud Detection That Never Sleeps</h2>
+          <p class="section-sub">Our AI analyses ownership chains, cross-references 6 government databases, and flags
+            anomalies in real-time — before you sign anything.</p>
+          <div class="ai-grid">
+            <div class="ai-visual">
+              <p
+                style="font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1.25rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">
+                AI Risk Assessment · Live Example</p>
+              <div class="ai-score-bar">
+                <div class="ai-score-label"><span>Title Clarity</span><span>92%</span></div>
+                <div class="ai-score-track">
+                  <div class="ai-score-fill ai-fill-safe" style="width:92%;"></div>
+                </div>
+              </div>
+              <div class="ai-score-bar">
+                <div class="ai-score-label"><span>Document Authenticity</span><span>88%</span></div>
+                <div class="ai-score-track">
+                  <div class="ai-score-fill ai-fill-safe" style="width:88%;"></div>
+                </div>
+              </div>
+              <div class="ai-score-bar">
+                <div class="ai-score-label"><span>Ownership Chain Integrity</span><span>95%</span></div>
+                <div class="ai-score-track">
+                  <div class="ai-score-fill ai-fill-safe" style="width:95%;"></div>
+                </div>
+              </div>
+              <div class="ai-score-bar">
+                <div class="ai-score-label"><span>Encumbrance Risk</span><span style="color:#fbbf24;">34%</span></div>
+                <div class="ai-score-track">
+                  <div class="ai-score-fill ai-fill-warn" style="width:34%;"></div>
+                </div>
+              </div>
+              <div class="ai-score-bar">
+                <div class="ai-score-label"><span>Litigation History</span><span>5%</span></div>
+                <div class="ai-score-track">
+                  <div class="ai-score-fill ai-fill-safe" style="width:5%;"></div>
+                </div>
+              </div>
+              <div
+                style="margin-top:1.5rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-md);padding:1rem;">
+                <div style="font-size:.8rem;font-weight:600;color:#34d399;margin-bottom:.25rem;">Overall Risk: LOW</div>
+                <div style="font-size:.8rem;color:rgba(255,255,255,.5);font-weight:300;">Recommended to proceed.
+                  Encumbrance flag requires manual review — one charge from 2018 still appears active. Contact
+                  sub-registrar to confirm release.</div>
+              </div>
+            </div>
+            <div class="ai-features">
+              <div class="ai-feature">
+                <div class="ai-feat-icon"><svg viewBox="0 0 24 24">
+                    <path
+                      d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"
+                      stroke="var(--blue-300)" stroke-width="1.5" fill="none" />
+                  </svg></div>
+                <div>
+                  <div class="ai-feat-title">Government Database Cross-Reference</div>
+                  <div class="ai-feat-text">Automatically pulls and compares data from DILRMP, KAVERI, RERA portals,
+                    CERSAI, and sub-registrar records in parallel.</div>
+                </div>
+              </div>
+              <div class="ai-feature">
+                <div class="ai-feat-icon"><svg viewBox="0 0 24 24">
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" fill="none" stroke="var(--blue-300)"
+                      stroke-width="1.5" />
+                    <path
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      fill="none" stroke="var(--blue-300)" stroke-width="1.5" />
+                  </svg></div>
+                <div>
+                  <div class="ai-feat-title">Document Forgery Detection</div>
+                  <div class="ai-feat-text">ML models trained on thousands of sale deeds detect tampering, altered
+                    dates, signature mismatches, and forged stamps with 98.6% accuracy.</div>
+                </div>
+              </div>
+              <div class="ai-feature">
+                <div class="ai-feat-icon"><svg viewBox="0 0 24 24">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="var(--blue-300)"
+                      stroke-width="1.5" />
+                  </svg></div>
+                <div>
+                  <div class="ai-feat-title">Real-Time Alert System</div>
+                  <div class="ai-feat-text">Get instant notifications when ownership records change, new encumbrances
+                    appear, or litigation is filed against any property in your watchlist.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOV INTEGRATION -->
+      <section class="gov-section">
+        <div class="section-inner">
+          <div class="section-label">Government Integration</div>
+          <h2 class="section-title">Connected to Official Land Records</h2>
+          <p class="section-sub">BuildLedger integrates directly with national and state-level land administration
+            systems for real-time data accuracy.</p>
+          <div class="gov-grid">
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2m-2 0h-2M5 21H3m2 0h2" stroke="white"
+                    stroke-width="1.5" fill="none" />
+                </svg></div>
+              <h4>DILRMP</h4>
+              <p>National land records modernisation portal</p>
+            </div>
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    stroke="white" stroke-width="1.5" fill="none" />
+                </svg></div>
+              <h4>RERA Portals</h4>
+              <p>All state RERA project registrations</p>
+            </div>
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                    stroke="white" stroke-width="1.5" fill="none" />
+                </svg></div>
+              <h4>CERSAI</h4>
+              <p>Central registry of equitable mortgages</p>
+            </div>
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"
+                    stroke="white" stroke-width="1.5" fill="none" />
+                </svg></div>
+              <h4>DigiLocker</h4>
+              <p>Citizens' digital document vault</p>
+            </div>
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" fill="none" />
+                  <path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" stroke="white" stroke-width="1.5"
+                    fill="none" />
+                </svg></div>
+              <h4>NIC Gateway</h4>
+              <p>National Informatics Centre data bridge</p>
+            </div>
+            <div class="gov-card">
+              <div class="gov-icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                    stroke="white" stroke-width="1.5" fill="none" />
+                </svg></div>
+              <h4>MCA21</h4>
+              <p>Company and builder entity verification</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="pricing-section">
+        <div class="section-inner">
+          <div class="section-label">Pricing</div>
+          <h2 class="section-title">Simple, transparent pricing</h2>
+          <p class="section-sub">Choose the plan that fits your needs — whether you're a first-time buyer or a large
+            developer.</p>
+          <div class="pricing-grid">
+            <div class="pricing-card">
+              <div class="pricing-plan">Starter</div>
+              <div class="pricing-price">₹999<span>/month</span></div>
+              <div class="pricing-desc">For individuals buying or monitoring 1–2 properties.</div>
+              <ul class="pricing-features">
+                <li>3 property verifications/month</li>
+                <li>Basic ownership history</li>
+                <li>Document upload (up to 10)</li>
+                <li>Email alerts for changes</li>
+                <li>Mobile app access</li>
+              </ul>
+              <button class="btn-plan outline" onclick="handlePricing('Starter', '₹999')">Get Started Free</button>
+            </div>
+            <div class="pricing-card featured">
+              <div class="pricing-badge">Most Popular</div>
+              <div class="pricing-plan">Professional</div>
+              <div class="pricing-price">₹3,499<span>/month</span></div>
+              <div class="pricing-desc">For agents, consultants, and active investors managing multiple deals.</div>
+              <ul class="pricing-features">
+                <li>Unlimited verifications</li>
+                <li>Full AI fraud detection</li>
+                <li>Construction tracking</li>
+                <li>Priority government record sync</li>
+                <li>Client management dashboard</li>
+                <li>Real-time SMS + email alerts</li>
+                <li>Exportable reports (PDF)</li>
+              </ul>
+              <button class="btn-plan filled" onclick="handlePricing('Professional', '₹3,499')">Start 14-Day
+                Trial</button>
+            </div>
+            <div class="pricing-card">
+              <div class="pricing-plan">Enterprise</div>
+              <div class="pricing-price">Custom</div>
+              <div class="pricing-desc">For builders, banks, and large real estate firms with volume needs.</div>
+              <ul class="pricing-features">
+                <li>All Professional features</li>
+                <li>API access & white-labelling</li>
+                <li>Bulk listing management</li>
+                <li>Dedicated account manager</li>
+                <li>Custom SLA & compliance</li>
+                <li>SSO & team permissions</li>
+                <li>Bank/NBFC integrations</li>
+              </ul>
+              <button class="btn-plan outline" onclick="handlePricing('Enterprise', 'Custom')">Talk to Sales</button>
+            </div>
+          </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="admin-section">
+      <div class="admin-blur-overlay" id="admin-lock-overlay" style="display: flex;">
+        <div class="admin-blur-msg">
+          <div style="font-size:2rem; margin-bottom:1rem;">🔒</div>
+          <h3 style="margin-bottom:.5rem; color: var(--text-main);">Account Required</h3>
+          <p style="color: var(--text-sec); font-size:.9rem; margin-bottom:1.5rem;">The Administration control panel is
+            only available to registered users with appropriate permissions.</p>
+          <button class="nav-cta" onclick="showPage('login')" style="width:100%;">Log In to Access</button>
+        </div>
+      </div>
+      <div class="section-inner">
+        <div class="section-label">Administration</div>
+        <h2 class="section-title">Admin Control Panel</h2>
+        <p class="section-sub">Full control over listings, verification queues, user management, and system health.</p>
+        <div class="admin-layout">
+          <div class="admin-sidebar">
+            <div class="admin-sidebar-title">Main Menu</div>
+            <div class="admin-nav-item active"><svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg> Dashboard</div>
+            <div class="admin-nav-item"><svg viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" fill="none" stroke="currentColor"
+                  stroke-width="1.5" />
+              </svg> Listings</div>
+            <div class="admin-nav-item"><svg viewBox="0 0 24 24">
+                <path
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg> Verifications</div>
+            <div class="admin-nav-item"><svg viewBox="0 0 24 24">
+                <path
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg> Users</div>
+            <div class="admin-nav-item"><svg viewBox="0 0 24 24">
+                <path
+                  d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg> Reports</div>
+            <div class="admin-nav-item"><svg viewBox="0 0 24 24">
+                <path
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                  fill="none" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg> Settings</div>
+          </div>
+          <div class="admin-main">
+            <div class="admin-topbar">
+              <h3>Verification Queue</h3>
+              <div class="admin-actions">
+                <button class="admin-btn ghost">Export CSV</button>
+                <button class="admin-btn primary">Bulk Approve</button>
+              </div>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Property ID</th>
+                  <th>Address</th>
+                  <th>Submitted By</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family:monospace;font-size:.8rem;">#BL-2024-0192</td>
+                  <td>Prestige Skyline, Flat 304</td>
+                  <td>Vikram Nair</td>
+                  <td>Jan 15, 2024</td>
+                  <td><span class="status-pill sp-verified">Verified</span></td>
+                  <td><button
+                      style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">View</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family:monospace;font-size:.8rem;">#BL-2024-0193</td>
+                  <td>Sobha City, 2BHK Chennai</td>
+                  <td>Deepa R.</td>
+                  <td>Jan 14, 2024</td>
+                  <td><span class="status-pill sp-verified">Verified</span></td>
+                  <td><button
+                      style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">View</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family:monospace;font-size:.8rem;">#BL-2024-0194</td>
+                  <td>Embassy Springs, Villa 7B</td>
+                  <td>Arun Mehta</td>
+                  <td>Jan 12, 2024</td>
+                  <td><span class="status-pill sp-pending">Pending</span></td>
+                  <td><button
+                      style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">Review</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family:monospace;font-size:.8rem;">#BL-2024-0195</td>
+                  <td>Cyber City Office, Sector 25</td>
+                  <td>Sunita P.</td>
+                  <td>Jan 10, 2024</td>
+                  <td><span class="status-pill sp-flagged">Flagged</span></td>
+                  <td><button
+                      style="font-size:.75rem;color:var(--accent-red);background:none;border:none;cursor:pointer;">Investigate</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family:monospace;font-size:.8rem;">#BL-2024-0196</td>
+                  <td>DLF New Town, Kolkata</td>
+                  <td>Rohit S.</td>
+                  <td>Jan 9, 2024</td>
+                  <td><span class="status-pill sp-pending">Pending</span></td>
+                  <td><button
+                      style="font-size:.75rem;color:var(--blue-600);background:none;border:none;cursor:pointer;">Review</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  </div><!-- /page-pricing -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: PAYMENT PORTAL -->
+  <!-- =========================================== -->
+  <div id="page-payment" class="page">
+    <div
+      style="padding-top:100px; padding-bottom:5rem; max-width:600px; margin:0 auto; padding-left:1rem; padding-right:1rem;">
+      <div
+        style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius:var(--radius-lg); padding:2.5rem; box-shadow:0 10px 15px -3px rgba(0,0,0,.1);">
+        <div style="text-align:center; margin-bottom:2rem;">
+          <div
+            style="width:60px; height:60px; background:var(--blue-50); color:var(--blue-600); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+          </div>
+          <h2 style="font-size:1.5rem; font-weight:700; color: var(--text-main);">Secure Payment Portal</h2>
+          <p id="payment-plan-desc" style="color: var(--text-sec); font-size:.9rem; margin-top:.5rem;">Completing
+            purchase for Professional Plan</p>
+        </div>
+
+        <div
+          style="background:rgba(29, 111, 212, 0.05); border: 1px dashed var(--blue-300); border-radius:var(--radius-md); padding:1.5rem; margin-bottom:1.5rem; text-align:center;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--blue-500)" stroke-width="2"
+            style="margin-bottom:1rem;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <p style="font-size:.9rem; color:var(--text-sec); line-height:1.5;">You will be securely redirected to the
+            <b>Razorpay Gateway</b>. The checkout window will automatically present you with options for <b>UPI,
+              Credit/Debit Cards, Net Banking, and Wallets</b>.</p>
+        </div>
+
+        <div
+          style="background:var(--gray-50); border-radius:var(--radius-md); padding:1rem; margin:1.5rem 0; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:500; color:var(--gray-700);">Total Amount</span>
+          <span id="payment-total" style="font-weight:700; font-size:1.2rem; color:var(--blue-600);">₹3,499</span>
+        </div>
+
+        <button class="btn-submit" onclick="confirmPayment()" style="width:100%;">Proceed to Checkout</button>
+        <p style="text-align:center; font-size:.75rem; color:var(--gray-400); margin-top:1rem;">Your payment is
+          encrypted and secured by Razorpay limits. No card details are stored on our servers.</p>
+      </div>
+    </div>
+  </div><!-- /page-payment -->
+
+  <!-- =========================================== -->
+  <!-- PAGE: LOGIN -->
+  <!-- =========================================== -->
+  <div id="page-login" class="page">
+    <div class="auth-page" style="padding-top:0;">
+      <div class="auth-left">
+        <div
+          style="position:absolute;inset:0;opacity:.05;background-image:linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px);background-size:50px 50px;">
+        </div>
+        <div class="auth-left-content">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:2.5rem;cursor:pointer;"
+            onclick="showPage('home')">
+            <div
+              style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              </svg>
+            </div>
+            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+          </div>
+          <h2>Welcome back to secure real estate</h2>
+          <p>Log in to access your property verifications, construction tracking, and transaction history.</p>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">All data encrypted with AES-256</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">ISO 27001 certified infrastructure</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">Aadhaar-verified identity layer</span>
+          </div>
+        </div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-form-wrap">
+          <h3>Log in to BuildLedger</h3>
+          <p>Enter your credentials to continue</p>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input id="login-email" class="form-input" type="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" placeholder="••••••••">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <label
+              style="font-size:.82rem;color: var(--text-sec);display:flex;align-items:center;gap:6px;cursor:pointer;"><input
+                type="checkbox"> Remember me</label>
+            <span style="font-size:.82rem;color:var(--blue-500);cursor:pointer;">Forgot password?</span>
+          </div>
+          <button class="btn-submit" onclick="doLogin()">Log In</button>
+          <div style="text-align:center;margin-top:1.25rem;font-size:.85rem;color: var(--text-sec);">Don't have an
+            account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;"
+              onclick="showPage('signup')">Sign up free</span></div>
+          <div class="auth-divider">
+            <div class="auth-divider-line"></div><span class="auth-divider-text">or continue with</span>
+            <div class="auth-divider-line"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div id="google-btn-login"></div>
+            <button
+              onclick="alert('DigiLocker Integration is currently a work in progress. Please use standard email or Google Sign-In for the moment. Thank you for your patience!')"
+              style="padding:.7rem;border: 1px solid var(--border-light);border-radius:var(--radius-md);background: var(--bg-card);font-size:.875rem;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--text-sec);transition:border-color .2s;"
+              onmouseover="this.style.borderColor='var(--blue-300)'"
+              onmouseout="this.style.borderColor='var(--border-light)'">DigiLocker</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-login -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: SIGNUP -->
+  <!-- =========================================== -->
+  <div id="page-signup" class="page">
+    <div class="auth-page" style="padding-top:0;">
+      <div class="auth-left">
+        <div
+          style="position:absolute;inset:0;opacity:.05;background-image:linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px);background-size:50px 50px;">
+        </div>
+        <div class="auth-left-content">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:2.5rem;cursor:pointer;"
+            onclick="showPage('home')">
+            <div
+              style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              </svg>
+            </div>
+            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+          </div>
+          <h2>India's most trusted property verification platform</h2>
+          <p>Join 12,000+ buyers, agents, and developers who verify properties before transacting.</p>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">Free starter plan — no credit card needed</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">3 property verifications included free</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-check"><svg viewBox="0 0 10 10">
+                <path d="M2 5l2.5 2.5 3.5-4" stroke="var(--accent-green)" stroke-width="1.5" fill="none" />
+              </svg></div><span class="auth-feature-text">Set up in under 2 minutes</span>
+          </div>
+        </div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-form-wrap">
+          <h3>Create your account</h3>
+          <p>Start verifying properties for free today</p>
+          <div style="margin-bottom:1rem;">
+            <label class="form-label" style="margin-bottom:.6rem;display:block;">I am a</label>
+            <div class="role-select">
+              <div class="role-option selected" onclick="selectRole(this)">
+                <div class="role-option-icon">🏠</div>
+                <div class="role-option-text">Buyer</div>
+              </div>
+              <div class="role-option" onclick="selectRole(this)">
+                <div class="role-option-icon">🏗️</div>
+                <div class="role-option-text">Builder</div>
+              </div>
+              <div class="role-option" onclick="selectRole(this)">
+                <div class="role-option-icon">🤝</div>
+                <div class="role-option-text">Agent</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input id="signup-fname"
+                class="form-input" placeholder="Anil"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input id="signup-lname"
+                class="form-input" placeholder="Kumar"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email Address</label><input id="signup-email"
+              class="form-input" type="email" placeholder="you@example.com"></div>
+          <div class="form-group"><label class="form-label">Mobile Number</label><input id="signup-phone"
+              class="form-input" type="tel" placeholder="+91 98765 43210"></div>
+          <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password"
+              placeholder="Min. 8 characters"></div>
+          <button class="btn-submit" onclick="doSignup()">Create Account — It's Free</button>
+          <p style="font-size:.75rem;color:var(--gray-400);text-align:center;margin-top:.75rem;">By signing up you agree
+            to our Terms of Service and Privacy Policy</p>
+          <div style="text-align:center;margin-top:.75rem;font-size:.85rem;color: var(--text-sec);">Already have an
+            account? <span style="color:var(--blue-500);cursor:pointer;font-weight:500;" onclick="showPage('login')">Log
+              in</span></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-signup -->
+
+
+  <!-- =========================================== -->
+  <!-- PAGE: ADD PROPERTY -->
+  <!-- =========================================== -->
+  <div id="page-add-property" class="page">
+    <div
+      style="padding-top:100px; padding-bottom:5rem; max-width:800px; margin:0 auto; padding-left:1rem; padding-right:1rem; min-height:60vh;">
+      <div style="margin-bottom:1.5rem;">
+        <button onclick="showPage('dashboard')"
+          style="background:none;border: 1px solid var(--border-light);color: var(--text-sec);padding:.45rem 1rem;border-radius:var(--radius-md);font-size:.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;">←
+          Back to Dashboard</button>
+      </div>
+      <div class="section-label" style="color:var(--blue-500); margin-bottom:.5rem;">Portfolio Management</div>
+      <h1 style="font-size:2.5rem; font-weight:700; color: var(--text-main); margin-bottom:2rem;">Add New Property</h1>
+
+      <div
+        style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius:var(--radius-lg); padding:2rem; margin-bottom:3rem; box-shadow:0 4px 6px -1px rgba(0,0,0,.05);">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Project / Property Name</label><input id="add-prop-name"
+              class="form-input" placeholder="e.g. Prestige Skyline 3BHK"></div>
+          <div class="form-group"><label class="form-label">Price</label>
+            <div style="display:flex; gap:10px;">
+              <input id="add-prop-price-num" class="form-input" type="number" step="any" placeholder="e.g. 1.85"
+                style="flex:1;">
+              <select id="add-prop-price-unit" class="form-input"
+                style="flex: 0 0 100px; padding-left:.5rem; appearance:auto;">
+                <option value="Cr">Cr</option>
+                <option value="L">Lakh</option>
+                <option value="k">Thousands</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Location</label><input id="add-prop-loc" class="form-input"
+              placeholder="Click on the map to select location..." readonly></div>
+          <div class="form-group"><label class="form-label">Property Type</label>
+            <select id="add-prop-type" class="form-input" style="appearance:auto;">
+              <option>Apartment</option>
+              <option>Villa</option>
+              <option>Plot</option>
+              <option>Commercial</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 2rem;">
+          <label class="form-label">Pinpoint Exact Location <span
+              style="font-size:.7rem; color:var(--gray-400);font-weight:400;margin-left:5px;">(Click to drop
+              pin)</span></label>
+          <div id="picker-map"
+            style="height: 300px; width: 100%; border-radius: var(--radius-md); border: 2px solid var(--gray-200); z-index: 1;">
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="submitNewProperty()">Save & Add to Portfolio</button>
+      </div>
+
+      <h2 style="font-size:1.5rem; font-weight:600; color: var(--text-main); margin-bottom:1rem;">Recently Added
+        Properties</h2>
+      <div
+        style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius:var(--radius-lg); overflow:hidden;">
+        <table class="admin-table" style="margin:0; width:100%;">
+          <thead>
+            <tr>
+              <th>Property Name</th>
+              <th>Location</th>
+              <th>Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recently-added-tbody">
+            <tr>
+              <td colspan="4" style="text-align:center;color:var(--gray-400);padding:2rem;">No properties added yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div><!-- /page-add-property -->
+
+  <!-- =========================================== -->
+  <!-- PAGE: INFO / STATIC CONTENT -->
+  <!-- =========================================== -->
+  <div id="page-info" class="page">
+    <div
+      style="padding-top:100px; padding-bottom:5rem; max-width:800px; margin:0 auto; padding-left:1rem; padding-right:1rem; min-height:60vh;">
+      <div class="section-label" style="color:var(--blue-500); margin-bottom:.5rem;" id="info-category">Company</div>
+      <h1 style="font-size:2.5rem; font-weight:700; color: var(--text-main); margin-bottom:2rem;" id="info-title">About
+        Us</h1>
+      <div
+        style="font-size:1.05rem; color: var(--text-sec); line-height:1.8; font-weight:300; display:flex; flex-direction:column; gap:1.5rem;"
+        id="info-body">
+        <!-- dynamic content goes here -->
+      </div>
+    </div>
+  </div><!-- /page-info -->
+
+
+  <!-- ========= FOOTER ========= -->
+  <footer id="siteFooter">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;">
+            <div
+              style="width:32px;height:32px;background:var(--blue-600);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              </svg>
+            </div>
+            <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:white;">Build<span
+                style="color:var(--blue-400);">Ledger</span></span>
+          </div>
+          <p>Making property buying safer, transparent, and efficient through digital verification and AI-powered fraud
+            detection.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a onclick="showPage('search')">Property Search</a></li>
+            <li><a onclick="showPage('profile')">Verification Reports</a></li>
+            <li><a onclick="showPage('construct')">Construction Tracking</a></li>
+            <li><a onclick="showPage('dashboard')">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a onclick="showInfoPage('Company', 'About Us')">About Us</a></li>
+            <li><a onclick="showInfoPage('Company', 'Careers')">Careers</a></li>
+            <li><a onclick="showInfoPage('Company', 'Press')">Press</a></li>
+            <li><a onclick="showInfoPage('Company', 'Contact')">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul class="footer-links">
+            <li><a onclick="showInfoPage('Legal', 'Terms of Service')">Terms of Service</a></li>
+            <li><a onclick="showInfoPage('Legal', 'Privacy Policy')">Privacy Policy</a></li>
+            <li><a onclick="showInfoPage('Legal', 'RERA Compliance')">RERA Compliance</a></li>
+            <li><a onclick="showInfoPage('Legal', 'Data Security')">Data Security</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-bottom-text">© 2024 BuildLedger Technologies Pvt. Ltd. · CIN: U74999KA2022PTC160001</span>
+        <div class="footer-badges">
+          <span class="footer-badge">ISO 27001</span>
+          <span class="footer-badge">RERA Partner</span>
+          <span class="footer-badge">DPIIT Recognised</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
