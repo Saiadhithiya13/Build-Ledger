@@ -7,7 +7,7 @@
   <title>BuildLedger — Verified Property. Transparent Ownership.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
     rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -37,15 +37,15 @@
         </div>
         <span class="nav-logo-text">Build<span>Ledger</span></span>
       </a>
-      <div class="nav-links">
-        <span id="restricted-nav-links" style="display:none;align-items:center;gap:1.5rem;">
-          <a class="nav-link" onclick="showPage('dashboard')">Dashboard</a>
-          <a class="nav-link" onclick="showPage('search')">Search Properties</a>
-          <a class="nav-link" onclick="showPage('verify')">Verification</a>
-          <a class="nav-link" onclick="showPage('construct')">Construction</a>
-          <a class="nav-link" onclick="showPage('pricing')">Pricing</a>
-        </span>
-        <div style="display:flex; align-items:center; gap: 1.5rem;">
+      <div class="nav-links" id="navLinksMenu">
+        <div id="restricted-nav-links" style="display:none;align-items:center;gap:1.5rem;">
+          <a class="nav-link" onclick="showPage('dashboard'); document.getElementById('navLinksMenu').classList.remove('open');">Dashboard</a>
+          <a class="nav-link" onclick="showPage('search'); document.getElementById('navLinksMenu').classList.remove('open');">Search Properties</a>
+          <a class="nav-link" onclick="showPage('verify'); document.getElementById('navLinksMenu').classList.remove('open');">Verification</a>
+          <a class="nav-link" onclick="showPage('construct'); document.getElementById('navLinksMenu').classList.remove('open');">Construction</a>
+          <a class="nav-link" onclick="showPage('pricing'); document.getElementById('navLinksMenu').classList.remove('open');">Pricing</a>
+        </div>
+        <div class="nav-controls" style="display:flex; align-items:center; gap: 1.5rem;">
           <button id="theme-toggle" onclick="toggleTheme()"
             style="background:none;border:none;cursor:pointer;color:var(--text-main);display:flex;align-items:center;"
             title="Toggle Dark Mode">
@@ -55,11 +55,16 @@
             </svg>
           </button>
           <span id="nav-actions" style="display:flex;align-items:center;gap:1.5rem;">
-            <button class="nav-login" onclick="showPage('login')">Log In</button>
-            <button class="nav-cta" onclick="showPage('signup')">Get Started</button>
+            <button class="nav-login" onclick="showPage('login'); document.getElementById('navLinksMenu').classList.remove('open');">Log In</button>
+            <button class="nav-cta" onclick="showPage('signup'); document.getElementById('navLinksMenu').classList.remove('open');">Get Started</button>
           </span>
         </div>
       </div>
+      <button class="menu-toggle" onclick="document.getElementById('navLinksMenu').classList.toggle('open')">
+        <svg viewBox="0 0 24 24" width="28" height="28">
+          <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+        </svg>
+      </button>
     </div>
   </nav>
 
@@ -621,7 +626,7 @@
             </div>
             <div style="margin-left:auto;text-align:right;">
               <div id="profile-price"
-                style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color: var(--text-main);">₹1.85 Cr
+                style="font-family:'Times New Roman', Times, serif;font-size:2rem;font-weight:700;color: var(--text-main);">₹1.85 Cr
               </div>
               <div style="font-size:.8rem;color: var(--text-sec);">₹11,212 / sqft</div>
               <div id="profile-verified-badge"
@@ -1916,7 +1921,7 @@
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
               </svg>
             </div>
-            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+            <span style="font-family:'Times New Roman', Times, serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
           </div>
           <h2>Welcome back to secure real estate</h2>
           <p>Log in to access your property verifications, construction tracking, and transaction history.</p>
@@ -1995,7 +2000,7 @@
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
               </svg>
             </div>
-            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
+            <span style="font-family:'Times New Roman', Times, serif;font-size:1.2rem;font-weight:700;color:white;">BuildLedger</span>
           </div>
           <h2>India's most trusted property verification platform</h2>
           <p>Join 12,000+ buyers, agents, and developers who verify properties before transacting.</p>
@@ -2172,7 +2177,7 @@
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
               </svg>
             </div>
-            <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:white;">Build<span
+            <span style="font-family:'Times New Roman', Times, serif;font-size:1.1rem;font-weight:700;color:white;">Build<span
                 style="color:var(--blue-400);">Ledger</span></span>
           </div>
           <p>Making property buying safer, transparent, and efficient through digital verification and AI-powered fraud

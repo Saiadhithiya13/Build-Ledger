@@ -50,7 +50,7 @@ function updateUserUI() {
   if (loggedInUser) {
     if (restrictedNav) restrictedNav.style.display = 'flex';
     if (actionsContainer) {
-      actionsContainer.innerHTML = `<span style="font-weight:600;color:var(--blue-600);">👤 ${loggedInUser}</span> <button class="nav-link" style="border:none;background:none;font-family:'DM Sans',sans-serif;" onclick="doLogout()">Log Out</button>`;
+      actionsContainer.innerHTML = `<span style="font-weight:600;color:var(--blue-600);">👤 ${loggedInUser}</span> <button class="nav-link" style="border:none;background:none;font-family:'DM Sans',sans-serif;" onclick="doLogout(); document.getElementById('navLinksMenu').classList.remove('open');">Log Out</button>`;
     }
     if (dashWelcome) {
       dashWelcome.innerText = `Welcome, ${loggedInUser}`;
@@ -85,8 +85,8 @@ function updateUserUI() {
   } else {
     if (restrictedNav) restrictedNav.style.display = 'none';
     if (actionsContainer) {
-      actionsContainer.innerHTML = `<button class="nav-login" onclick="showPage('login')">Log In</button>
-      <button class="nav-cta" onclick="showPage('signup')">Get Started</button>`;
+      actionsContainer.innerHTML = `<button class="nav-login" onclick="showPage('login'); document.getElementById('navLinksMenu').classList.remove('open');">Log In</button>
+      <button class="nav-cta" onclick="showPage('signup'); document.getElementById('navLinksMenu').classList.remove('open');">Get Started</button>`;
     }
     if (dashWelcome) {
       dashWelcome.innerText = `Welcome, Guest`;
@@ -582,10 +582,10 @@ async function confirmPayment() {
     return;
   }
 
-  const backendUrl = `http://${window.location.hostname || 'localhost'}:3000`;
+  const backendUrl = '/api';
 
   try {
-    // 1. Hit our Node backend to create a Razorpay Order
+    // 1. Hit our Serverless backend to create a Razorpay Order
     const response = await fetch(`${backendUrl}/create-order`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -593,7 +593,7 @@ async function confirmPayment() {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to create Razorpay Order. Is the backend running on port 3000?");
+      throw new Error("Failed to create Razorpay Order. Are you sure you deployed it correctly?");
     }
 
     const data = await response.json();
@@ -601,13 +601,13 @@ async function confirmPayment() {
     // 2. Initialize the official Razorpay Checkout SDK
     const options = {
       key: data.key_id,
-      amount: 100,
+      amount: 100, // Important: Always match the amount here with the server order!
       currency: "INR",
       name: "BuildLedger",
       description: "Upgrade to " + pendingPlan.name + " Plan",
       order_id: data.order_id,
       handler: async function (paymentResponse) {
-        // 3. On success, verify the transaction with our backend
+        // 3. On success, verify the transaction with our serverless function
         try {
           const verifyResponse = await fetch(`${backendUrl}/verify-payment`, {
             method: 'POST',
