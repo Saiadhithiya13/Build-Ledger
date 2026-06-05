@@ -1,0 +1,29 @@
+{
+  "name": "buildledger",
+  "version": "1.0.0",
+  "description": "Our platform is a real estate and construction solution that enables property search, ownership verification, and access to legal and project details in one place. It improves transparency, reduces fraud, and helps users make safe, informed property decisions.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bhargava2007/BuildLedger.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Bhargava2007/BuildLedger/issues"
+  },
+  "homepage": "https://github.com/Bhargava2007/BuildLedger#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1",
+    "razorpay": "^2.9.6",
+    "serverless-http": "^4.0.0"
+  }
+}
