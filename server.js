@@ -5,8 +5,10 @@ const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
 const app = express();
+const path = require('path');
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname)));
 
 // Initialize Razorpay Instance
 const razorpay = new Razorpay({
@@ -14,7 +16,7 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-app.post('/create-order', async (req, res) => {
+app.post('/api/create-order', async (req, res) => {
   try {
     const { amount } = req.body; 
 
@@ -40,7 +42,7 @@ app.post('/create-order', async (req, res) => {
   }
 });
 
-app.post('/verify-payment', (req, res) => {
+app.post('/api/verify-payment', (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
